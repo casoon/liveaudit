@@ -148,6 +148,8 @@ class InspectorLayer {
   /** Seitengewicht zum angezeigten Ergebnis, gemessen mit ihm. */
   private weight: PageWeight | null = null;
   private weightOpen = false;
+  private query = "";
+  private closedGroups = new Set<string>();
   /** Dateien von LiveAudit selbst — zählen nicht zum Seitengewicht. */
   private own: readonly string[] = [];
 
@@ -349,7 +351,16 @@ class InspectorLayer {
     const result = this.result;
     if (layer === null || panel === null || result === null) return;
 
-    const visible = this.items.filter((item) => this.outcomes.has(item.finding.outcome));
+    // Der Textfilter greift hier und nicht in `buildItems()`: Die Markernummern
+    // sind vor jeder Filterung vergeben und bleiben beim Tippen stabil.
+    const needle = this.query.trim().toLowerCase();
+    const visible = this.items.filter(
+      (item) =>
+        this.outcomes.has(item.finding.outcome) &&
+        (needle === "" ||
+          item.finding.rule_id.toLowerCase().includes(needle) ||
+          item.finding.message.toLowerCase().includes(needle)),
+    );
 
     layer.replaceChildren();
     this.anchors.clear();
@@ -398,6 +409,8 @@ class InspectorLayer {
         groups: groupByCategory(visible),
         counts: countOutcomes(this.items),
         outcomes: this.outcomes,
+        query: this.query,
+        closed: this.closedGroups,
         selected: this.selected,
         notRun: notRunRules(result),
         scopes: untestedScopes(result),
@@ -417,6 +430,15 @@ class InspectorLayer {
           if (shown) this.outcomes.add(outcome);
           else this.outcomes.delete(outcome);
           this.render();
+        },
+        onQuery: (query) => {
+          this.query = query;
+          this.render();
+        },
+        // Nur merken: Die Gruppe klappt selbst, ein Neuzeichnen nähme den Fokus.
+        onToggleGroup: (id, offen) => {
+          if (offen) this.closedGroups.delete(id);
+          else this.closedGroups.add(id);
         },
         onClose: () => this.setPanelOpen(false, true),
         onDock: (side) => this.setDock(side),

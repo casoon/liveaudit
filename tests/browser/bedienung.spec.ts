@@ -95,3 +95,63 @@ test("der Ziehgriff lässt sich ziehen", async ({ page }) => {
   const nachher = Number(await griff.getAttribute("aria-valuenow"));
   expect(nachher).toBeGreaterThan(vorher + 40);
 });
+
+test("eine Gruppe klappt mit Maus und Tastatur zu und bleibt beim Neuzeichnen zu", async ({
+  page,
+}) => {
+  const gruppe = page.locator(`${HOST} details.group`).first();
+  const kopf = gruppe.locator("summary");
+  await expect(gruppe).toHaveAttribute("open", "");
+  await expect(kopf.locator("h3")).toHaveCount(1);
+
+  await kopf.click();
+  await expect(gruppe).not.toHaveAttribute("open", "");
+
+  // Tastatur: Enter am Kopf öffnet wieder.
+  await kopf.focus();
+  await page.keyboard.press("Enter");
+  await expect(gruppe).toHaveAttribute("open", "");
+
+  // Zugeklappt bleibt zu, wenn ein Zählerwechsel neu zeichnet.
+  await kopf.click();
+  await page.locator(`${HOST} #liveaudit-filter-pass`).click();
+  await expect(page.locator(`${HOST} details.group`).first()).not.toHaveAttribute("open", "");
+});
+
+test("die Zähler sind Schalter mit aria-pressed, per Maus und Tastatur", async ({ page }) => {
+  const fail = page.locator(`${HOST} #liveaudit-filter-fail`);
+  await expect(fail).toHaveAttribute("aria-pressed", "true");
+  await expect(fail.locator(".gloss")).toBeVisible();
+
+  await fail.click();
+  await expect(fail).toHaveAttribute("aria-pressed", "false");
+
+  await fail.focus();
+  await page.keyboard.press("Space");
+  await expect(fail).toHaveAttribute("aria-pressed", "true");
+});
+
+test("der Textfilter filtert, behält den Fokus und lässt die Markernummern stehen", async ({
+  page,
+}) => {
+  const nummern = async () =>
+    page.locator(`${HOST} .marker`).evaluateAll((m) => m.map((e) => e.textContent));
+  const alle = await nummern();
+  expect(alle.length).toBeGreaterThan(1);
+
+  const regel = (await page.locator(`${HOST} .entry .rule`).first().textContent()) ?? "";
+  const feld = page.locator(`${HOST} #liveaudit-query`);
+  await feld.fill(regel);
+
+  // Entprellt: erst nach der Pause wird neu gezeichnet.
+  await expect.poll(async () => (await nummern()).length).toBeLessThan(alle.length);
+  await expect(page.locator(`${HOST} .entry .rule`).first()).toHaveText(regel);
+  await expect(feld).toBeFocused();
+  const gefiltert = await nummern();
+  for (const n of gefiltert) expect(alle).toContain(n);
+
+  await feld.fill("zzz-kein-treffer");
+  await expect(page.locator(`${HOST} .panel-body .note`).first()).toHaveText(
+    "No finding matches the filter in the selected states.",
+  );
+});

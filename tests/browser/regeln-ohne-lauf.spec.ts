@@ -12,7 +12,7 @@
 import { expect, test } from "@playwright/test";
 import { HOST, oeffne } from "./helpers";
 
-const GRUPPE = `${HOST} section[aria-labelledby="liveaudit-group-notrun"]`;
+const GRUPPE = `${HOST} details.group:has(#liveaudit-group-notrun)`;
 
 test.beforeEach(async ({ page }) => {
   await oeffne(page, "/examples/inspector.html");

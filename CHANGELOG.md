@@ -22,6 +22,11 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Changed
 
+- **UI:** the sidebar is denser. Finding groups collapse (all open at first, state kept only in memory),
+  a text field filters by rule ID and message (markers keep their numbers), and the four state counters
+  are the state filters — toggle buttons with `aria-pressed` and a visible explanation — instead of
+  counters plus a checkbox fieldset.
+- **Build:** CSS comments are stripped from the bundled stylesheet; `inspector.js` is 23.9 KB gzip (was 24.7).
 - **Rules:** `@casoon/a11y-wasm` 0.17.0 replaces 0.16.1 and adds the `withMedia` column. The WebAssembly
   module is 198.2 KB gzip, inside the 200 KB budget.
 - **Rules:** `@casoon/a11y-wasm` 0.16.1 (`a11y-rules` 0.30.11) replaces 0.16.0: the ACT corrections and

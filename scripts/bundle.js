@@ -9,7 +9,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { copyFile, mkdir, stat } from "node:fs/promises";
+import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,7 +38,22 @@ try {
 
 await mkdir(dist, { recursive: true });
 
+// Das Stylesheet steht als Zeichenkette im Quelltext und wird von esbuild nicht
+// minifiziert; die Kommentare darin wären sonst Auslieferungsgewicht.
+const cssOhneKommentare = {
+  name: "css-ohne-kommentare",
+  setup(b) {
+    b.onLoad({ filter: /ui[\\/]src[\\/]styles\.ts$/ }, async (args) => {
+      const quelle = await readFile(args.path, "utf8");
+      const start = quelle.indexOf("export const STYLES = `");
+      const css = quelle.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+      return { contents: quelle.slice(0, start) + css, loader: "ts" };
+    });
+  },
+};
+
 await build({
+  plugins: [cssOhneKommentare],
   entryPoints: [join(root, "packages", "liveaudit", "src", "index.ts")],
   outfile: join(dist, "inspector.js"),
   bundle: true,

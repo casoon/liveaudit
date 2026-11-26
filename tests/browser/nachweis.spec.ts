@@ -30,7 +30,7 @@ test("mit Befunden, aber alle ausgefiltert, bleibt es beim Filterhinweis", async
   await zeige(page);
 
   for (const outcome of ["fail", "review", "untested"]) {
-    await page.locator(`${HOST} #liveaudit-filter-${outcome}`).uncheck();
+    await page.locator(`${HOST} #liveaudit-filter-${outcome}`).click();
   }
   await expect(page.locator(`${HOST} .panel-body .note`).first()).toHaveText(
     "No finding in the selected states.",

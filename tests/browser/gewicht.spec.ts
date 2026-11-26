@@ -37,6 +37,6 @@ test("der aufgeklappte Abschnitt bleibt offen, wenn die Leiste neu zeichnet", as
   await zeige(page);
   await page.locator(`${HOST} details.weight summary`).click();
   // Ein Filterwechsel zeichnet die Leiste neu.
-  await page.locator(`${HOST} #liveaudit-filter-review`).uncheck();
+  await page.locator(`${HOST} #liveaudit-filter-review[aria-pressed="true"]`).click();
   await expect(page.locator(`${HOST} details.weight`)).toHaveAttribute("open", "");
 });

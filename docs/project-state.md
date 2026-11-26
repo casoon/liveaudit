@@ -112,6 +112,14 @@ während `ui` seinerseits auf `browser` aufbaut.
 
   Die Marker weichen der Leiste an **jeder** Kante aus, nicht nur rechts: ein
   fokussierbares, aber verdecktes Bedienelement wäre selbst ein Befund.
+  **Die Leiste ist verdichtet** (26.11.2026): Kategoriegruppen sind `<details>` mit
+  der `<h3>` im `<summary>` — anfangs alle offen, der Zuklappzustand liegt nur im
+  Speicher (`closedGroups`), nicht in `localStorage`. Ein Textfeld filtert über
+  Rule-ID und Meldung, entprellt (200 ms), und greift in `visible`, nicht in
+  `buildItems()`; die Markernummern bleiben stabil. Die vier Zähler sind zugleich
+  die Zustandsfilter: `<button aria-pressed>` mit sichtbarem Erklärtext, `UNTESTED`
+  gleichrangig neben `FAIL`. Der Balken-Renderer, dünne helle Trennlinien und
+  Zeilen-Virtualisierung sind bewusst nicht übernommen.
 - **Element-Identität** läuft über `WeakMap<Element, NodeId>` plus
   `Map<NodeId, Element>`. In den geprüften Teilbaum wird nichts geschrieben —
   auch nicht vom Layer, der ausschließlich über `getBoundingClientRect()`
@@ -328,6 +336,10 @@ rund 1,4 KB die Messung selbst, der Rest Tabelle, CSS und Hinweise. Die Grenze
 wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
 Zeichenkette nicht minifiziert wird.
+
+**Stand 26.11.2026:** `inspector.js` **23,9 KB gzip** (96 %). Der Build entfernt die
+Kommentare aus dem Stylesheet-String (Plugin in `scripts/bundle.js`), das hat die
+Verdichtung der Seitenleiste mehr als ausgeglichen.
 
 **Stand 17.11.2026 (später):** mit `@casoon/a11y-wasm` 0.17.0 und der Wiedergabe-Messung liegt das
 WASM bei 474,0 KB roh / **198,2 KB gzip** (99 % von 200 KB), `inspector.js` bei **24,7 KB gzip** (99 % von 25 KB).

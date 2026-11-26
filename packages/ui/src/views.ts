@@ -61,6 +61,10 @@ export interface PanelState {
   groups: Map<string, Item[]>;
   counts: Record<Outcome, number>;
   outcomes: ReadonlySet<Outcome>;
+  /** Textfilter über Rule-ID und Meldung; leer = kein Filter. */
+  query: string;
+  /** Zugeklappte Gruppen — nur im Speicher, wechselt mit dem Scan, nicht mit dem Prüfenden. */
+  closed: ReadonlySet<string>;
   selected: string | null;
   notRun: readonly NotRunEntry[];
   scopes: readonly UntestedScopeEntry[];
@@ -99,6 +103,8 @@ function evidenceLine(evidence: ScanEvidence): HTMLElement {
 export interface PanelCallbacks {
   onSelect(key: string): void;
   onToggleOutcome(outcome: Outcome, shown: boolean): void;
+  onQuery(query: string): void;
+  onToggleGroup(id: string, open: boolean): void;
   onClose(): void;
   onDock(side: DockSide): void;
   onToggleLive(an: boolean): void;
@@ -239,6 +245,28 @@ function liveSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
 }
 
 /**
+ * Eine klappbare Gruppe. `<details>` bringt Tastatur und Zustand mit; die
+ * Überschrift bleibt eine echte `<h3>` im `<summary>`, damit die Gliederung der
+ * Leiste erhalten bleibt. Anfangs sind alle offen — Zuklappen ist Sache des
+ * Prüfenden, keine Vorsortierung des Werkzeugs.
+ */
+function group(
+  id: string,
+  title: string,
+  children: Node[],
+  state: PanelState,
+  cb: PanelCallbacks,
+): HTMLElement {
+  const details = el("details", { class: "group" }, [
+    el("summary", {}, [el("h3", { id: `liveaudit-group-${id}` }, [title])]),
+    ...children,
+  ]) as HTMLDetailsElement;
+  details.open = !state.closed.has(id);
+  details.addEventListener("toggle", () => cb.onToggleGroup(id, details.open));
+  return details;
+}
+
+/**
  * Baut die Seitenleiste neu.
  *
  * Die Gruppierung folgt dem Präfix der Rule-ID (`images/alt-missing` →
@@ -246,6 +274,8 @@ function liveSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
  * Oberflächen dieselben; hier wird nur beschriftet, nicht umbenannt.
  */
 export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCallbacks): void {
+  // Der Textfilter baut mit der Liste neu; ohne das verlöre er beim Tippen den Fokus.
+  const search = (panel.getRootNode() as ShadowRoot).activeElement?.id === "liveaudit-query";
   panel.replaceChildren();
 
   const close = el("button", { type: "button", class: "close" }, ["Close"]);
@@ -282,18 +312,31 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
         el("strong", {}, ["It inspects. It does not repair."]),
       ]),
       ...(state.live.verfuegbar ? [liveSchalter(state, cb)] : []),
-      // Vier Zahlen nebeneinander, kein Prozentwert: UNTESTED steht
-      // gleichrangig neben FAIL, nicht als Rest.
+      // Die vier Zähler sind die vier Filter: Zahl, Zustand, Erklärung — und
+      // UNTESTED steht gleichrangig neben FAIL. Der Erklärtext bleibt sichtbar.
       el(
-        "ul",
-        { class: "summary", "aria-label": "Findings by state" },
-        OUTCOME_ORDER.map((outcome) =>
-          el("li", { class: `o-${outcome}` }, [
-            el("span", { class: "count" }, [String(state.counts[outcome])]),
-            el("span", { class: "badge" }, [outcome.toUpperCase()]),
-            el("span", { class: "sr-only" }, [` — ${outcomeGloss(outcome)}`]),
-          ]),
-        ),
+        "div",
+        { class: "summary", role: "group", "aria-label": "Show findings by state" },
+        OUTCOME_ORDER.map((outcome) => {
+          const button = el(
+            "button",
+            {
+              type: "button",
+              class: `o-${outcome}`,
+              id: `liveaudit-filter-${outcome}`,
+              "aria-pressed": String(state.outcomes.has(outcome)),
+            },
+            [
+              el("span", { class: "count" }, [String(state.counts[outcome])]),
+              el("span", { class: "badge" }, [outcome.toUpperCase()]),
+              el("span", { class: "gloss" }, [outcomeGloss(outcome)]),
+            ],
+          );
+          button.addEventListener("click", () =>
+            cb.onToggleOutcome(outcome, !state.outcomes.has(outcome)),
+          );
+          return button;
+        }),
       ),
       evidenceLine(state.evidence),
     ]),
@@ -302,31 +345,39 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
   const body = el("div", { class: "panel-body" });
   panel.append(body);
 
-  const filters = el("fieldset", { class: "filters" }, [el("legend", {}, ["Show states"])]);
-  for (const outcome of OUTCOME_ORDER) {
-    const input = el("input", {
-      type: "checkbox",
-      id: `liveaudit-filter-${outcome}`,
-      checked: state.outcomes.has(outcome),
-    });
-    input.addEventListener("change", () => cb.onToggleOutcome(outcome, input.checked));
-    filters.append(
-      el("label", { for: `liveaudit-filter-${outcome}` }, [
-        input,
-        `${outcome.toUpperCase()} (${state.counts[outcome]})`,
-      ]),
-    );
+  const query = el("input", {
+    type: "search",
+    id: "liveaudit-query",
+    class: "query",
+    placeholder: "Filter findings",
+    "aria-label": "Filter findings",
+    autocomplete: "off",
+  }) as HTMLInputElement;
+  query.value = state.query;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  query.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => cb.onQuery(query.value), 200);
+  });
+  body.append(query);
+  if (search) {
+    query.focus();
+    query.setSelectionRange(query.value.length, query.value.length);
   }
-  body.append(filters);
 
   if (state.items.length === 0) {
     body.append(el("p", { class: "note" }, ["No findings. The scan ran — see the line above."]));
   } else if (state.visible.length === 0) {
-    body.append(el("p", { class: "note" }, ["No finding in the selected states."]));
+    body.append(
+      el("p", { class: "note" }, [
+        state.query === ""
+          ? "No finding in the selected states."
+          : "No finding matches the filter in the selected states.",
+      ]),
+    );
   }
 
   for (const [category, items] of state.groups) {
-    const headingId = `liveaudit-group-${category}`;
     const list = el("ul", {});
     for (const item of items) {
       const entry = el(
@@ -357,53 +408,56 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
       entry.addEventListener("click", () => cb.onSelect(item.key));
       list.append(el("li", {}, [entry]));
     }
-    body.append(
-      el("section", { class: "group", "aria-labelledby": headingId }, [
-        el("h3", { id: headingId }, [`${categoryLabel(category)} (${items.length})`]),
-        list,
-      ]),
-    );
+    body.append(group(category, `${categoryLabel(category)} (${items.length})`, [list], state, cb));
   }
 
   // „Nicht prüfbar" ist eine eigene sichtbare Kategorie, kein weggelassener
   // Rest — das ist der fachliche Kern gegenüber Score-Werkzeugen.
   if (state.scopes.length > 0) {
     body.append(
-      el("section", { class: "group", "aria-labelledby": "liveaudit-group-scopes" }, [
-        el("h3", { id: "liveaudit-group-scopes" }, [`Unreachable scopes (${state.scopes.length})`]),
-        el(
-          "ul",
-          {},
-          state.scopes.map((scope) =>
-            el("li", {}, [
-              el("p", { class: "note" }, [
-                `${scope.reason}: ${scope.src ?? "(no src)"} — not decidable automatically.`,
+      group(
+        "scopes",
+        `Unreachable scopes (${state.scopes.length})`,
+        [
+          el(
+            "ul",
+            {},
+            state.scopes.map((scope) =>
+              el("li", {}, [
+                el("p", { class: "note" }, [
+                  `${scope.reason}: ${scope.src ?? "(no src)"} — not decidable automatically.`,
+                ]),
               ]),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ],
+        state,
+        cb,
+      ),
     );
   }
 
   if (state.notRun.length > 0) {
     body.append(
-      el("section", { class: "group", "aria-labelledby": "liveaudit-group-notrun" }, [
-        el("h3", { id: "liveaudit-group-notrun" }, [
-          `Rules that did not run (${state.notRun.length})`,
-        ]),
-        el(
-          "ul",
-          {},
-          state.notRun.map((run) =>
-            el("li", {}, [
-              el("p", { class: "note" }, [
-                `${run.ruleId} — ${notRunLabel(run.notRun)}${run.reason ? `: ${run.reason}` : ""}`,
+      group(
+        "notrun",
+        `Rules that did not run (${state.notRun.length})`,
+        [
+          el(
+            "ul",
+            {},
+            state.notRun.map((run) =>
+              el("li", {}, [
+                el("p", { class: "note" }, [
+                  `${run.ruleId} — ${notRunLabel(run.notRun)}${run.reason ? `: ${run.reason}` : ""}`,
+                ]),
               ]),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ],
+        state,
+        cb,
+      ),
     );
   }
 
