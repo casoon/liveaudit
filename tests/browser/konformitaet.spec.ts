@@ -66,6 +66,8 @@ test.describe("Konformitäts-Korpus", () => {
       // soll den nächsten Fall nicht anstecken.
       await page.goto("/tests/browser/fixtures/sauber.html");
       await page.setContent(fall.html);
+      // Fixtures verändern ihr DOM per Timer nach dem Laden; der Scan sieht die Seite, wie das Skript sie hinterlässt.
+      await page.waitForTimeout(400);
       const gemeldet = await page.evaluate(
         async ({ erwartungen }) => {
           let r: Awaited<ReturnType<typeof window.LiveAudit.scan>>;

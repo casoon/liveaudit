@@ -524,15 +524,22 @@ aus `a11y-rules`) gegen den Layer in der Seite laufen — frische Seite je Fall,
 übersprungen. Bekannte Abweichungen stehen in `konformitaet-baseline.json`, der
 Test scheitert nur an **neuen**; Aktualisieren mit `UPDATE_BASELINE=1`.
 
-Erster Lauf: **429 Abweichungen von 2.646** (16 %). 213 *fehlt* (erwartet, nicht
-gemeldet — das ist die Liste der möglichen Adapter-Fehler), 127 *Regel unbekannt*
-(auditmysite-eigene Kennungen ohne `a11y-rules`-Gegenstück, etwa `focus-visible`,
-`video-caption`), 73 *nicht gelaufen* (Tier oder Sonde fehlt, z. B. die
-Medien-Messung), 12 *Verstoß statt pass*, 2 *Scan-Fehler*: Zwei Fixtures
-überschreiben DOM-Prototypen, der Collector wirft. `manual/*` gilt als erfüllt,
-wenn es `UNTESTED` ist — nicht entscheidbar ist nicht REVIEW. Die Abweichungen
-sind **nicht ausgewertet**: Welche davon Fehler im Adapter und welche
-Eigenheiten der Seite sind (kein nativer AX-Baum), ist offen.
+Stand nach Auswertung: **393 Abweichungen von 2.646** (15 %). Der erste Lauf
+zeigte 429; 36 davon waren ein Läufer-Artefakt — Fixtures verändern ihr DOM per
+`setTimeout` nach dem Laden, der Scan lief davor (jetzt 400 ms Wartezeit).
+Aufschlüsselung: 180 *fehlt*, 127 *Regel unbekannt* (auditmysite-eigene
+Kennungen ohne `a11y-rules`-Gegenstück: `focus-visible`, `video-caption`,
+`html-content-model` …), 73 *nicht gelaufen* (Tier oder Sonde nicht
+angefordert: Medien, Bewegung, Orientierung, Textabstand), 12 *Verstoß statt
+pass*, 2 *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen, der Collector
+wirft). `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
+
+Die verbleibenden *fehlt* konzentrieren sich auf wenige Fixtures
+(`forms_dynamic_responsive`, `forms_embedded`, `aria_variant_responsive`,
+`aria_variant_shadow_frame`, `iframe_widget_rules`): vermutlich **Viewport**
+(Fixtures erwarten schmale Breite) und **Regeln in `srcdoc`-Frames**, die der
+Läufer nicht zuordnet. Das ist noch nicht belegt. `target_size_animation`
+schwankt mit dem Animationsstand.
 
 ## Browser-Regressionstests
 
