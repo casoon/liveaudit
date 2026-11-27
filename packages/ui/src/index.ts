@@ -24,7 +24,8 @@
  */
 
 import type { Outcome } from "@liveaudit/browser/report";
-import type { ScanResult } from "@liveaudit/browser/scan";
+import type { DocumentScan, ScanResult } from "@liveaudit/browser/scan";
+import { tabOrder } from "@liveaudit/browser/taborder";
 import { measureWeight, type PageWeight } from "@liveaudit/browser/weight";
 import {
   clampSize,
@@ -149,6 +150,8 @@ class InspectorLayer {
   private weight: PageWeight | null = null;
   private weightOpen = false;
   private query = "";
+  private tabOrderOn = false;
+  private tabNumbers: { el: Element; scanned: DocumentScan; badge: HTMLElement }[] = [];
   private closedGroups = new Set<string>();
   /** Dateien von LiveAudit selbst — zählen nicht zum Seitengewicht. */
   private own: readonly string[] = [];
@@ -401,6 +404,20 @@ class InspectorLayer {
       this.anchors.set(item.key, { frame, marker });
     }
 
+    this.tabNumbers = [];
+    if (this.tabOrderOn) {
+      let n = 0;
+      for (const scanned of result.documents) {
+        for (const element of tabOrder(scanned.idToElement)) {
+          const placement = placementOf(result, scanned, element);
+          if (placement === null || !isRendered(element, placement.rect)) continue;
+          const badge = el("span", { class: "tabno", "aria-hidden": "true" }, [String(++n)]);
+          layer.append(badge);
+          this.tabNumbers.push({ el: element, scanned, badge });
+        }
+      }
+    }
+
     renderPanel(
       panel,
       {
@@ -423,6 +440,7 @@ class InspectorLayer {
         evidence: scanEvidence(result, this.scannedAt),
         weight: this.weight,
         weightOpen: this.weightOpen,
+        tabOrder: this.tabOrderOn,
       },
       {
         onSelect: (key) => this.select(key, true),
@@ -450,6 +468,10 @@ class InspectorLayer {
         },
         // Nur merken, nicht neu zeichnen: Der Abschnitt öffnet und schließt
         // sich selbst, ein Neuzeichnen nähme den Fokus vom Aufklapper.
+        onToggleTabOrder: (an) => {
+          this.tabOrderOn = an;
+          this.render();
+        },
         onToggleWeight: (offen) => {
           this.weightOpen = offen;
         },
@@ -550,6 +572,20 @@ class InspectorLayer {
       const y = Math.max(bereich.minY, Math.min(rect.top - MARKER_SIZE / 2, bereich.maxY));
       anchor.marker.style.left = `${x}px`;
       anchor.marker.style.top = `${y}px`;
+    }
+
+    // Die Nummer sitzt auf der oberen rechten Ecke, der Marker auf der linken.
+    for (const { el: element, scanned, badge } of this.tabNumbers) {
+      const placement =
+        element.isConnected && this.result ? placementOf(this.result, scanned, element) : null;
+      if (placement === null) {
+        badge.style.display = "none";
+        continue;
+      }
+      badge.style.display = "";
+      const rect = placement.rect;
+      badge.style.left = `${Math.max(bereich.minX, Math.min(rect.right - MARKER_SIZE / 2, bereich.maxX))}px`;
+      badge.style.top = `${Math.max(bereich.minY, Math.min(rect.top - MARKER_SIZE / 2, bereich.maxY))}px`;
     }
 
     this.positionPopover();

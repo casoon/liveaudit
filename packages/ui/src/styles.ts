@@ -76,6 +76,24 @@ export const STYLES = `
   border-color: #fde047;
 }
 
+.tabno {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 2px solid #fafafa;
+  border-radius: 6px;
+  background: #0e7490;
+  color: #ffffff;
+  font: 700 11px/1 ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.taborder { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+
 .popover {
   position: absolute;
   pointer-events: auto;

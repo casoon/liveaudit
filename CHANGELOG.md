@@ -20,12 +20,17 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 - **Collector:** the tree scope of each node is passed to the rules (liveaudit#10). The same ID in a shadow
   root and in the document is no longer a duplicate, and an ID reference only reaches targets in its own tree.
 
+- **UI:** a "Tab order" switch in the sidebar numbers the elements the Tab key reaches, on the page. The order
+  is computed from the DOM (positive `tabindex` first, then tree order) — nothing is focused, the page sees no
+  `focus`/`blur`. Checked against real Tab presses. Frame contents and radio groups are not folded in.
+
 ### Changed
 
 - **UI:** the sidebar is denser. Finding groups collapse (all open at first, state kept only in memory),
   a text field filters by rule ID and message (markers keep their numbers), and the four state counters
   are the state filters — toggle buttons with `aria-pressed` and a visible explanation — instead of
   counters plus a checkbox fieldset.
+- **UI:** a sidebar control keeps keyboard focus when the panel redraws (counters, switches).
 - **Build:** CSS comments are stripped from the bundled stylesheet; `inspector.js` is 23.9 KB gzip (was 24.7).
 - **Rules:** `@casoon/a11y-wasm` 0.17.0 replaces 0.16.1 and adds the `withMedia` column. The WebAssembly
   module is 198.2 KB gzip, inside the 200 KB budget.

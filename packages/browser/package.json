@@ -10,6 +10,7 @@
     "./media": "./src/media.ts",
     "./report": "./src/report.ts",
     "./scan": "./src/scan.ts",
+    "./taborder": "./src/taborder.ts",
     "./weight": "./src/weight.ts"
   },
   "scripts": {

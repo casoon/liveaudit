@@ -77,6 +77,8 @@ export interface PanelState {
   /** `null`, solange nicht gemessen wurde. */
   weight: PageWeight | null;
   weightOpen: boolean;
+  /** Nummern der Tabreihenfolge auf der Seite. */
+  tabOrder: boolean;
 }
 
 /**
@@ -109,6 +111,7 @@ export interface PanelCallbacks {
   onDock(side: DockSide): void;
   onToggleLive(an: boolean): void;
   onToggleWeight(offen: boolean): void;
+  onToggleTabOrder(an: boolean): void;
 }
 
 const WEIGHT_LABEL: Record<WeightCategory, string> = {
@@ -244,6 +247,27 @@ function liveSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
   ]);
 }
 
+/** Die Nummern der Tabreihenfolge — eine Ansicht, kein Befund, und ohne den Fokus zu bewegen. */
+function tabOrderSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
+  const button = el(
+    "button",
+    {
+      type: "button",
+      class: "action",
+      id: "liveaudit-taborder",
+      "aria-pressed": String(state.tabOrder),
+    },
+    ["Tab order"],
+  );
+  button.addEventListener("click", () => cb.onToggleTabOrder(!state.tabOrder));
+  return el("div", { class: "taborder" }, [
+    button,
+    el("span", { class: "live-note" }, [
+      "Numbers where the Tab key goes, computed from the page. Nothing is focused.",
+    ]),
+  ]);
+}
+
 /**
  * Eine klappbare Gruppe. `<details>` bringt Tastatur und Zustand mit; die
  * Überschrift bleibt eine echte `<h3>` im `<summary>`, damit die Gliederung der
@@ -274,8 +298,9 @@ function group(
  * Oberflächen dieselben; hier wird nur beschriftet, nicht umbenannt.
  */
 export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCallbacks): void {
-  // Der Textfilter baut mit der Liste neu; ohne das verlöre er beim Tippen den Fokus.
-  const search = (panel.getRootNode() as ShadowRoot).activeElement?.id === "liveaudit-query";
+  // Alles baut neu; ohne das verlöre ein bedientes Element — der Textfilter beim
+  // Tippen, ein Zähler bei der Tastenbedienung — den Fokus.
+  const activeId = (panel.getRootNode() as ShadowRoot).activeElement?.id ?? "";
   panel.replaceChildren();
 
   const close = el("button", { type: "button", class: "close" }, ["Close"]);
@@ -312,6 +337,7 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
         el("strong", {}, ["It inspects. It does not repair."]),
       ]),
       ...(state.live.verfuegbar ? [liveSchalter(state, cb)] : []),
+      tabOrderSchalter(state, cb),
       // Die vier Zähler sind die vier Filter: Zahl, Zustand, Erklärung — und
       // UNTESTED steht gleichrangig neben FAIL. Der Erklärtext bleibt sichtbar.
       el(
@@ -360,10 +386,6 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
     timer = setTimeout(() => cb.onQuery(query.value), 200);
   });
   body.append(query);
-  if (search) {
-    query.focus();
-    query.setSelectionRange(query.value.length, query.value.length);
-  }
 
   if (state.items.length === 0) {
     body.append(el("p", { class: "note" }, ["No findings. The scan ran — see the line above."]));
@@ -462,6 +484,14 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
   }
 
   if (state.weight !== null) body.append(weightSection(state.weight, state.weightOpen, cb));
+
+  const refocus = activeId === "" ? null : panel.querySelector<HTMLElement>(`#${activeId}`);
+  if (refocus !== null) {
+    refocus.focus();
+    if (refocus instanceof HTMLInputElement && refocus.type === "search") {
+      refocus.setSelectionRange(refocus.value.length, refocus.value.length);
+    }
+  }
 }
 
 /** Was eine Messung am Ankerpunkt über die Sichtbarkeit des Elements sagt. */

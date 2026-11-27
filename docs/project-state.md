@@ -95,7 +95,7 @@ während `ui` seinerseits auf `browser` aufbaut.
   `position: fixed` und `pointer-events: none`. Drei Darstellungsvarianten:
   Rahmen für Elemente ab 34 × 18 px, Marker plus Popover für jeden Befund,
   Seitenleiste mit Gruppierung nach dem Präfix der Rule-ID. Die vierte Variante
-  (Fokusreihenfolge) braucht Tier 4 und ist nicht gebaut. Kein Framework zur
+  (Tab-Reihenfolge) ist gebaut, siehe unten; sie ist berechnet, nicht gemessen. Kein Framework zur
   Laufzeit — eigenes DOM im Shadow Root.
 
   **Die Seitenleiste dockt an jede der vier Kanten an** und ist in der Größe
@@ -120,6 +120,15 @@ während `ui` seinerseits auf `browser` aufbaut.
   die Zustandsfilter: `<button aria-pressed>` mit sichtbarem Erklärtext, `UNTESTED`
   gleichrangig neben `FAIL`. Der Balken-Renderer, dünne helle Trennlinien und
   Zeilen-Virtualisierung sind bewusst nicht übernommen.
+  **Tab-Reihenfolge als Ansicht** (27.11.2026): Ein Schalter in der Kopfzeile
+  nummeriert die per Tab erreichbaren Elemente auf der Seite (`.tabno`, obere
+  rechte Ecke; Marker sitzen links). Die Reihenfolge rechnet
+  `packages/browser/src/taborder.ts` aus dem DOM — positives `tabindex` aufsteigend,
+  dann Baumreihenfolge — **ohne Fokus zu bewegen**, anders als die Fokus-Messung.
+  Gegen echte Tab-Drücke geprüft (`taborder.spec.ts`, Chromium; WebKit tabt
+  standardmäßig nur zu Formularfeldern und ist ausgenommen). Grenzen: Rahmeninhalt
+  zählt im eigenen Dokument, Radiogruppen nicht zusammengefasst. Die Leiste behält
+  den Fokus auf dem bedienten Element, wenn sie neu zeichnet.
 - **Element-Identität** läuft über `WeakMap<Element, NodeId>` plus
   `Map<NodeId, Element>`. In den geprüften Teilbaum wird nichts geschrieben —
   auch nicht vom Layer, der ausschließlich über `getBoundingClientRect()`
@@ -336,6 +345,8 @@ rund 1,4 KB die Messung selbst, der Rest Tabelle, CSS und Hinweise. Die Grenze
 wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
 Zeichenkette nicht minifiziert wird.
+
+**Stand 27.11.2026:** `inspector.js` **24,4 KB gzip** (98 %), nach der Tab-Reihenfolge.
 
 **Stand 26.11.2026:** `inspector.js` **23,9 KB gzip** (96 %). Der Build entfernt die
 Kommentare aus dem Stylesheet-String (Plugin in `scripts/bundle.js`), das hat die

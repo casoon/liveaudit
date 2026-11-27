@@ -60,8 +60,10 @@ browser does not expose are shown as unknown, never as zero.
 There is a live demo on the [project page](https://casoon.github.io/liveaudit/):
 press one button and the layer appears over the documentation site itself.
 
-Still open: checks that need interaction or geometry — focus order and target
-size.
+**Tab order on the page:** a switch in the sidebar numbers what the Tab key reaches, computed from the DOM
+without moving focus.
+
+Still open: checks that need interaction — a test mode with step-by-step keyboard, form and zoom tests.
 
 | | Status |
 |---|---|
