@@ -51,7 +51,7 @@ wer sich darauf verlässt, bekommt einen `ReferenceError` statt einer Erklärung
 |---|---|
 | Konzept und Architekturentscheidungen | fertig, siehe [decisions.md](decisions.md) |
 | Performance-Messung | fertig, siehe [../spike/ERGEBNIS.md](../spike/ERGEBNIS.md) |
-| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io, 0.13.0 (hier gebündelt: a11y-wasm 0.15.2, a11y-rules 0.28.3, 169 Regelkennungen): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln; `@casoon/a11y-wasm` 0.3.0 |
+| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.17.0, `a11y-rules` 0.30.11): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
 | Schritt 1 — Monorepo-Grundgerüst | **fertig** |
 | Schritt 2 — `packages/browser` (DOM Collector) | **fertig** |
 | Schritt 3 — WASM-Schicht (Rule Engine angebunden) | **fertig**, seit 23.09.2026 als `@casoon/a11y-wasm` ausgelagert |
