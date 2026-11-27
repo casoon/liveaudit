@@ -540,6 +540,28 @@ Cross-Origin-Frames, Kontrast von Bedienelementen), 9 *Verstoß statt pass*,
 2 *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen, der Collector wirft),
 4 sonstige. `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
 
+Einzelprüfung der verbleibenden Abweichungen (Chromium):
+
+- **Kein Eingabekanal im WASM (`@casoon/a11y-wasm` 0.17.4, kein `with*` dafür):**
+  `color/link-indistinct` (12), `contrast/control-*` (7). Beide Regeln stehen im
+  Bericht als *gelaufen* mit null Befunden, obwohl der Collector ihnen nichts
+  liefert — das liest sich wie „bestanden" und widerspricht Regel 3. Gehört
+  nach barrierlab: ohne Eingabe `capability_missing`.
+- **Echte Collector-Fehler:** `-webkit-text-fill-color` wird nicht gelesen
+  (`p#fill-dark`, Befund statt pass); visuell versteckter Text (`.sr-only`,
+  `p#sr-text`) wird auf Kontrast geprüft; Kontrast über Bildhintergrund
+  (`contrast_overlay_over_image`) ohne Verlaufs-/Bildbehandlung; Dunkelmodus
+  (`prefers-color-scheme`) wird nicht gemessen.
+- **Verdikt eine Stufe darunter, in der Seite nicht besser entscheidbar:**
+  `context/on-input` (Handler als `REVIEW` statt `FAIL`), `tables/header-missing`
+  (fett gesetzte Kopfzeile), `contrast/text-undetermined` und
+  `language/part-undetermined` (bei uns `UNTESTED` statt `REVIEW`).
+- **Bewusst anders:** `frames/cross-origin` steht als nicht erreichter Bereich
+  in der Seitenleiste, nicht als Befund; `audit_exclude_*` prüft eine
+  auditmysite-Konfiguration, die es hier nicht gibt.
+- **Offen, nicht untersucht:** `display/init-missing`, `targets/size` ohne
+  Selektor (9 Fixtures), `names/required-missing` (6 statt 4).
+
 ## Browser-Regressionstests
 
 **Der Inspector-Layer ist in jsdom nicht prüfbar** — Geometrie,
