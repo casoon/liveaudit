@@ -514,6 +514,26 @@ Der eigene Layer ist von der Beobachtung ausgenommen. Ohne das liefe der Modus
 im Kreis: `show()` hängt den Host an `<body>` und setzt Inline-Stile an ihm,
 beides Mutationen, und jede löste den nächsten Scan aus.
 
+## Konformitäts-Korpus (27.11.2026)
+
+`tests/browser/konformitaet.spec.ts` lässt das Korpus aus auditmysite
+(`tests/fixtures/detection_corpus`, 236 Fälle, 2.646 Erwartungen, Regelkennungen
+aus `a11y-rules`) gegen den Layer in der Seite laufen — frische Seite je Fall,
+`rendering`, `focus` und die Sonden `paste`/`focus`/`spacing`. Der Ort kommt aus
+`LIVEAUDIT_CORPUS` (vorgegeben `../auditmysite/...`); fehlt das Korpus, wird
+übersprungen. Bekannte Abweichungen stehen in `konformitaet-baseline.json`, der
+Test scheitert nur an **neuen**; Aktualisieren mit `UPDATE_BASELINE=1`.
+
+Erster Lauf: **429 Abweichungen von 2.646** (16 %). 213 *fehlt* (erwartet, nicht
+gemeldet — das ist die Liste der möglichen Adapter-Fehler), 127 *Regel unbekannt*
+(auditmysite-eigene Kennungen ohne `a11y-rules`-Gegenstück, etwa `focus-visible`,
+`video-caption`), 73 *nicht gelaufen* (Tier oder Sonde fehlt, z. B. die
+Medien-Messung), 12 *Verstoß statt pass*, 2 *Scan-Fehler*: Zwei Fixtures
+überschreiben DOM-Prototypen, der Collector wirft. `manual/*` gilt als erfüllt,
+wenn es `UNTESTED` ist — nicht entscheidbar ist nicht REVIEW. Die Abweichungen
+sind **nicht ausgewertet**: Welche davon Fehler im Adapter und welche
+Eigenheiten der Seite sind (kein nativer AX-Baum), ist offen.
+
 ## Browser-Regressionstests
 
 **Der Inspector-Layer ist in jsdom nicht prüfbar** — Geometrie,
