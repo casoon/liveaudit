@@ -32,6 +32,74 @@ interface Erwartung {
   occurrences?: number;
 }
 
+const VIEWPORTS = [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+];
+
+/** Was der Scan zu einer Erwartung gefunden hat — über alle Dokumente (Frames inklusive). */
+interface Zaehlung {
+  bekannt: boolean;
+  nichtGelaufen: string | undefined;
+  fail: number;
+  review: number;
+  untested: number;
+  gesamt: number;
+}
+
+/** Läuft in der Seite. */
+async function zaehlen(erwartungen: Erwartung[]): Promise<Zaehlung[] | string> {
+  let r: Awaited<ReturnType<typeof window.LiveAudit.scan>>;
+  try {
+    r = await window.LiveAudit.scan(document.documentElement, {
+      rendering: true,
+      focus: true,
+      probes: ["paste", "focus", "spacing"],
+    });
+  } catch (fehler) {
+    return String((fehler as Error).message).slice(0, 80);
+  }
+  return erwartungen.map((e) => {
+    const z: Zaehlung = {
+      bekannt: false,
+      nichtGelaufen: undefined,
+      fail: 0,
+      review: 0,
+      untested: 0,
+      gesamt: 0,
+    };
+    let alleNichtGelaufen = true;
+    for (const dok of r.documents) {
+      const lauf = dok.report.rule_runs.find((l) => l.rule_id === e.rule_id);
+      if (lauf !== undefined) {
+        z.bekannt = true;
+        if (lauf.not_run === undefined) alleNichtGelaufen = false;
+        else z.nichtGelaufen ??= lauf.not_run;
+      }
+      for (const b of dok.report.findings) {
+        if (b.rule_id !== e.rule_id) continue;
+        if (e.selector !== undefined) {
+          // `iframe#x [frame] input#y`: der Befund liegt im Dokument dieses Frames.
+          const teile = e.selector.split(" [frame] ");
+          if (teile.length > 1 !== (dok.id !== 0)) continue;
+          const el = dok.idToElement.get(Number(b.location?.node));
+          try {
+            if (el?.matches(teile[teile.length - 1] as string) !== true) continue;
+          } catch {
+            continue;
+          }
+        }
+        z.gesamt += 1;
+        if (b.outcome === "fail" || b.outcome === "review" || b.outcome === "untested") {
+          z[b.outcome] += 1;
+        }
+      }
+    }
+    if (!alleNichtGelaufen) z.nichtGelaufen = undefined;
+    return z;
+  });
+}
+
 function faelle(): { name: string; html: string; erwartungen: Erwartung[] }[] {
   try {
     return readdirSync(KORPUS)
@@ -64,88 +132,71 @@ test.describe("Konformitäts-Korpus", () => {
     for (const fall of ALLE) {
       // Frische Seite je Fall: Eine Fixture darf Prototypen überschreiben, und das
       // soll den nächsten Fall nicht anstecken.
-      await page.goto("/tests/browser/fixtures/sauber.html");
-      await page.setContent(fall.html);
-      // Fixtures verändern ihr DOM per Timer nach dem Laden; der Scan sieht die Seite, wie das Skript sie hinterlässt.
-      await page.waitForTimeout(400);
-      const gemeldet = await page.evaluate(
-        async ({ erwartungen }) => {
-          let r: Awaited<ReturnType<typeof window.LiveAudit.scan>>;
-          try {
-            r = await window.LiveAudit.scan(document.documentElement, {
-              rendering: true,
-              focus: true,
-              probes: ["paste", "focus", "spacing"],
-            });
-          } catch (fehler) {
-            return [`Scan-Fehler|${String((fehler as Error).message).slice(0, 80)}`];
-          }
-          const dok = r.documents[0];
-          if (dok === undefined) return ["kein Dokument"];
-          const laeufe = new Map(dok.report.rule_runs.map((l) => [l.rule_id, l.not_run]));
-          const out: string[] = [];
-
-          for (const e of erwartungen) {
-            if (e.verdict === "errored") continue;
-            const nichtGelaufen = laeufe.get(e.rule_id);
-            const treffer = dok.report.findings.filter((b) => {
-              if (b.rule_id !== e.rule_id) return false;
-              if (e.selector === undefined) return true;
-              const el = dok.idToElement.get(Number(b.location?.node));
-              try {
-                return el?.matches(e.selector) === true;
-              } catch {
-                return false;
-              }
-            });
-            const aus = (b: { outcome: string }) => b.outcome;
-            const n = (o: string) => treffer.filter((b) => aus(b) === o).length;
-            const schluessel = `${e.rule_id}|${e.selector ?? ""}|${e.verdict}`;
-
-            if (
-              !laeufe.has(e.rule_id) &&
-              e.verdict !== "absent" &&
-              e.verdict !== "not_applicable"
-            ) {
-              out.push(`${schluessel}|Regel unbekannt`);
-              continue;
-            }
-            if (nichtGelaufen !== undefined && e.verdict !== "absent") {
-              out.push(`${schluessel}|nicht gelaufen: ${nichtGelaufen}`);
-              continue;
-            }
-            switch (e.verdict) {
-              case "violation":
-                if (n("fail") === 0) {
-                  out.push(`${schluessel}|fehlt (${treffer.map(aus).join(",") || "kein Befund"})`);
-                } else if (e.occurrences !== undefined && n("fail") !== e.occurrences) {
-                  out.push(`${schluessel}|Anzahl ${n("fail")} statt ${e.occurrences}`);
-                }
-                break;
-              case "needs_review":
-                // Die Checkliste (`manual/*`) ist hier `UNTESTED` — das ist ihre Aufgabe,
-                // kein Abweichen: nicht entscheidbar heißt nicht REVIEW.
-                if (n("review") + (e.rule_id.startsWith("manual/") ? n("untested") : 0) === 0) {
-                  out.push(`${schluessel}|fehlt (${treffer.map(aus).join(",") || "kein Befund"})`);
-                }
-                break;
-              case "pass":
-                if (n("fail") > 0) out.push(`${schluessel}|Verstoß statt pass`);
-                break;
-              case "absent":
-              case "not_applicable":
-                if (treffer.length > 0) {
-                  out.push(`${schluessel}|Befund ${treffer.map(aus).join(",")}`);
-                }
-                break;
-            }
-          }
-          return out;
-        },
-        { erwartungen: fall.erwartungen },
-      );
+      // auditmysite scannt mehrere Viewports und führt die Befunde zusammen;
+      // hier dasselbe: Desktop und schmal, je Erwartung gilt das Maximum.
+      const laeufe: Zaehlung[][] = [];
+      let scanFehler: string | undefined;
+      for (const groesse of VIEWPORTS) {
+        await page.setViewportSize(groesse);
+        await page.goto("/tests/browser/fixtures/sauber.html");
+        await page.setContent(fall.html);
+        // Fixtures verändern ihr DOM per Timer nach dem Laden; der Scan sieht
+        // die Seite, wie das Skript sie hinterlässt.
+        await page.waitForTimeout(400);
+        const z = await page.evaluate(zaehlen, fall.erwartungen);
+        if (typeof z === "string") scanFehler = z;
+        else laeufe.push(z);
+      }
       geprueft += fall.erwartungen.length;
-      for (const g of gemeldet) abweichungen.push(`${fall.name}|${g}`);
+      if (scanFehler !== undefined && laeufe.length === 0) {
+        abweichungen.push(`${fall.name}|Scan-Fehler|${scanFehler}`);
+        continue;
+      }
+      fall.erwartungen.forEach((e, i) => {
+        if (e.verdict === "errored") return;
+        const z = laeufe.map((l) => l[i] as Zaehlung);
+        const bekanntRegel = z.some((x) => x.bekannt);
+        const nichtGelaufen = z.every((x) => x.nichtGelaufen !== undefined)
+          ? z[0]?.nichtGelaufen
+          : undefined;
+        const n = (o: "fail" | "review" | "untested") => Math.max(...z.map((x) => x[o]));
+        const gesamt = Math.max(...z.map((x) => x.gesamt));
+        const schluessel = `${fall.name}|${e.rule_id}|${e.selector ?? ""}|${e.verdict}`;
+        const treffer = () =>
+          (["fail", "review", "untested"] as const).filter((o) => n(o) > 0).join(",") ||
+          "kein Befund";
+
+        if (!bekanntRegel && e.verdict !== "absent" && e.verdict !== "not_applicable") {
+          abweichungen.push(`${schluessel}|Regel unbekannt`);
+          return;
+        }
+        if (nichtGelaufen !== undefined && e.verdict !== "absent") {
+          abweichungen.push(`${schluessel}|nicht gelaufen: ${nichtGelaufen}`);
+          return;
+        }
+        switch (e.verdict) {
+          case "violation":
+            if (n("fail") === 0) abweichungen.push(`${schluessel}|fehlt (${treffer()})`);
+            else if (e.occurrences !== undefined && n("fail") !== e.occurrences) {
+              abweichungen.push(`${schluessel}|Anzahl ${n("fail")} statt ${e.occurrences}`);
+            }
+            break;
+          case "needs_review":
+            // Die Checkliste (`manual/*`) ist hier `UNTESTED` — das ist ihre Aufgabe,
+            // kein Abweichen: nicht entscheidbar heißt nicht REVIEW.
+            if (n("review") + (e.rule_id.startsWith("manual/") ? n("untested") : 0) === 0) {
+              abweichungen.push(`${schluessel}|fehlt (${treffer()})`);
+            }
+            break;
+          case "pass":
+            if (n("fail") > 0) abweichungen.push(`${schluessel}|Verstoß statt pass`);
+            break;
+          case "absent":
+          case "not_applicable":
+            if (gesamt > 0) abweichungen.push(`${schluessel}|Befund ${treffer()}`);
+            break;
+        }
+      });
     }
 
     const bekannt = new Set<string>(

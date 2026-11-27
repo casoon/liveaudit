@@ -524,22 +524,21 @@ aus `a11y-rules`) gegen den Layer in der Seite laufen — frische Seite je Fall,
 übersprungen. Bekannte Abweichungen stehen in `konformitaet-baseline.json`, der
 Test scheitert nur an **neuen**; Aktualisieren mit `UPDATE_BASELINE=1`.
 
-Stand nach Auswertung: **393 Abweichungen von 2.646** (15 %). Der erste Lauf
-zeigte 429; 36 davon waren ein Läufer-Artefakt — Fixtures verändern ihr DOM per
-`setTimeout` nach dem Laden, der Scan lief davor (jetzt 400 ms Wartezeit).
-Aufschlüsselung: 180 *fehlt*, 127 *Regel unbekannt* (auditmysite-eigene
-Kennungen ohne `a11y-rules`-Gegenstück: `focus-visible`, `video-caption`,
-`html-content-model` …), 73 *nicht gelaufen* (Tier oder Sonde nicht
-angefordert: Medien, Bewegung, Orientierung, Textabstand), 12 *Verstoß statt
-pass*, 2 *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen, der Collector
-wirft). `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
+Stand nach Auswertung: **274 Abweichungen von 2.646** (10 %); der erste Lauf
+zeigte 429. 155 davon waren Läufer-Artefakte, drei Korrekturen:
+Fixtures verändern ihr DOM per `setTimeout` (400 ms Wartezeit), erwarten
+mehrere Viewports (wie auditmysite: 1280 und 390 Pixel, je Erwartung gilt das
+Maximum) und adressieren Frame-Inhalte als `iframe#x [frame] input#y` (Befunde
+aus allen Dokumenten, Frame-Selektoren gegen das Frame-Dokument geprüft).
 
-Die verbleibenden *fehlt* konzentrieren sich auf wenige Fixtures
-(`forms_dynamic_responsive`, `forms_embedded`, `aria_variant_responsive`,
-`aria_variant_shadow_frame`, `iframe_widget_rules`): vermutlich **Viewport**
-(Fixtures erwarten schmale Breite) und **Regeln in `srcdoc`-Frames**, die der
-Läufer nicht zuordnet. Das ist noch nicht belegt. `target_size_animation`
-schwankt mit dem Animationsstand.
+Rest: 127 *Regel unbekannt* (auditmysite-eigene Kennungen ohne
+`a11y-rules`-Gegenstück: `focus-visible`, `video-caption`,
+`html-content-model` …), 73 *nicht gelaufen* (Tier oder Sonde nicht
+angefordert: Bewegung, Orientierung, Textabstand, Medien), 59 *fehlt* (echte
+Kandidaten für Adapter-Fehler, verstreut: `contrast/text-undetermined`,
+Cross-Origin-Frames, Kontrast von Bedienelementen), 9 *Verstoß statt pass*,
+2 *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen, der Collector wirft),
+4 sonstige. `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
 
 ## Browser-Regressionstests
 
