@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kontrast: Füllfarbe und Flächen neben dem Text</title>
+<style>
+  body { margin: 0; background: #fff; color: #111; }
+  section { position: relative; padding: 24px; }
+  section p { margin: 0; position: relative; font-size: 16px; }
+  .unterlage { position: absolute; inset: 0; background: rgba(20, 10, 8, 0.9); }
+  .glanz { position: absolute; inset: 0; opacity: 0; background: #000; }
+  #hell { color: #d8c8bd; }
+  #fuell { color: #111; -webkit-text-fill-color: #eee; }
+  #glanz { color: #8a8a8a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kontrast</h1>
+  <section><div class="unterlage"></div><p id="hell">Helle Schrift auf einer Unterlage daneben.</p></section>
+  <section><p id="fuell">Füllfarbe überschreibt color.</p></section>
+  <section><div class="glanz"></div><p id="glanz">Unsichtbare Fläche malt nichts.</p></section>
+</main>
+<script type="module">
+  import { enable } from "../../../dist/inspector.js";
+  enable();
+</script>
+</body>
+</html>

@@ -33,8 +33,9 @@ interface Erwartung {
 }
 
 const VIEWPORTS = [
-  { width: 1280, height: 800 },
-  { width: 390, height: 844 },
+  { width: 1280, height: 800, farbschema: "light" as const },
+  { width: 390, height: 844, farbschema: "light" as const },
+  { width: 1280, height: 800, farbschema: "dark" as const },
 ];
 
 /** Was der Scan zu einer Erwartung gefunden hat — über alle Dokumente (Frames inklusive). */
@@ -133,11 +134,12 @@ test.describe("Konformitäts-Korpus", () => {
       // Frische Seite je Fall: Eine Fixture darf Prototypen überschreiben, und das
       // soll den nächsten Fall nicht anstecken.
       // auditmysite scannt mehrere Viewports und führt die Befunde zusammen;
-      // hier dasselbe: Desktop und schmal, je Erwartung gilt das Maximum.
+      // hier dasselbe: Desktop, schmal und dunkel, je Erwartung gilt das Maximum.
       const laeufe: Zaehlung[][] = [];
       let scanFehler: string | undefined;
       for (const groesse of VIEWPORTS) {
-        await page.setViewportSize(groesse);
+        await page.setViewportSize({ width: groesse.width, height: groesse.height });
+        await page.emulateMedia({ colorScheme: groesse.farbschema });
         await page.goto("/tests/browser/fixtures/sauber.html");
         await page.setContent(fall.html);
         // Fixtures verändern ihr DOM per Timer nach dem Laden; der Scan sieht

@@ -285,6 +285,53 @@ function effektiverHintergrund(
   return ergebnis;
 }
 
+/** Ob ein absolut positioniertes Element selbst etwas malt, das Text darunter betrifft. */
+function traegtFlaeche(el: Element, stil: CSSStyleDeclaration): boolean {
+  // Was nichts malt, deckt nichts ab: Hover-Glanz und Haarlinien stehen bei `opacity: 0`.
+  if (Number.parseFloat(stil.opacity) === 0 || stil.visibility !== "visible") return false;
+  if (/^(IMG|VIDEO|CANVAS|SVG|PICTURE)$/i.test(el.tagName)) return true;
+  if (stil.backgroundImage !== "" && stil.backgroundImage !== "none") return true;
+  const c = stil.backgroundColor;
+  return c !== "" && c !== "transparent" && !/,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c);
+}
+
+/**
+ * Text über einer absolut positionierten Fläche, die nicht sein Vorfahre ist.
+ *
+ * Der Aufstieg über die Vorfahren sieht nur, was *hinter* dem Text im Baum
+ * liegt. Ein Overlay oder Bild als Geschwister liegt daneben und wird nicht
+ * gefunden — der Hintergrund wäre dann geraten. Schneiden sich beide, ist er
+ * nicht bestimmbar (`UNTESTED`). Konservativ: auch eine Fläche über dem Text
+ * zählt, der Fehler geht Richtung „nicht entschieden".
+ */
+function markiereUnterlagen(
+  idToElement: Map<number, Element>,
+  nodes: number,
+  unterlagen: Element[],
+  background: Uint32Array,
+): void {
+  const flaechen = unterlagen.map((u) => ({ el: u, r: u.getBoundingClientRect() }));
+  for (const [id, el] of idToElement) {
+    if (id >= nodes || background[id] === UNBESTIMMT) continue;
+    let eigenerText = false;
+    for (const k of el.childNodes) {
+      if (k.nodeType === 3 && (k.textContent ?? "").trim() !== "") {
+        eigenerText = true;
+        break;
+      }
+    }
+    if (!eigenerText) continue;
+    const r = el.getBoundingClientRect();
+    for (const f of flaechen) {
+      if (f.el.contains(el) || el.contains(f.el)) continue;
+      if (f.r.left < r.right && f.r.right > r.left && f.r.top < r.bottom && f.r.bottom > r.top) {
+        background[id] = UNBESTIMMT;
+        break;
+      }
+    }
+  }
+}
+
 /** Ein fixiertes oder klebendes Element, wie es am oberen Rand steht. */
 interface Leiste {
   id: number;
@@ -344,6 +391,7 @@ export function collectRendering(
   const lies = farbleser();
   const endlos = endloseAnimationen(win.document);
   const leisten: Leiste[] = [];
+  const unterlagen: Element[] = [];
 
   for (const [id, el] of idToElement) {
     if (id >= nodes) continue;
@@ -360,7 +408,9 @@ export function collectRendering(
     // Weg, die Zahl der Aufrufe zu senken, auf die es laut Messung ankommt.
     if ((f & (FLAG_DISPLAY_NONE | FLAG_VISIBILITY_HIDDEN)) !== 0) continue;
 
-    const vorne = lies(stil.color);
+    // `-webkit-text-fill-color` überschreibt `color` beim Malen; fehlt es, ist
+    // es dasselbe. Durchsichtig heißt hier: nicht bestimmbar, nicht unsichtbar.
+    const vorne = lies(stil.webkitTextFillColor || stil.color);
     color[id] = vorne === DURCHSICHTIG ? UNBESTIMMT : vorne;
 
     let l = LAYOUT_ERFASST;
@@ -387,11 +437,13 @@ export function collectRendering(
     }
     layoutFlags[id] = l;
     fontSizePx[id] = Number.parseFloat(stil.fontSize) || 0;
+    if (stil.position === "absolute" && traegtFlaeche(el, stil)) unterlagen.push(el);
     fontWeight[id] = Number.parseInt(stil.fontWeight, 10) || 0;
     background[id] = effektiverHintergrund(el, win, memo, lies);
   }
 
   markiereLeisten(leisten, layoutFlags, win);
+  if (unterlagen.length > 0) markiereUnterlagen(idToElement, nodes, unterlagen, background);
 
   return {
     color,

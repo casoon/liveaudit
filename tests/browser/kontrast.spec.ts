@@ -113,3 +113,28 @@ test("die bekannten Fälle im Licht-DOM bleiben, wie sie waren", async ({ page }
   // `display: none` wird gar nicht erst geprüft.
   expect(befunde.versteckt).toBeUndefined();
 });
+
+test.describe("Flächen neben dem Text und Füllfarbe", () => {
+  test.beforeEach(async ({ page }) => {
+    await oeffne(page, "/tests/browser/fixtures/kontrast-flaechen.html");
+  });
+
+  test("Text über einer Unterlage, die nicht sein Vorfahre ist, bleibt unentschieden", async ({
+    page,
+  }) => {
+    const befunde = await kontrastBefunde(page);
+    // Gegen das Weiß der Seite wäre das ein Fehlalarm, gegen die Unterlage bestanden.
+    expect(befunde.hell).toBe("contrast/text-undetermined:untested");
+  });
+
+  test("-webkit-text-fill-color gilt statt color", async ({ page }) => {
+    const befunde = await kontrastBefunde(page);
+    // #eee auf Weiß fällt auf; mit `color: #111` wäre es bestanden.
+    expect(befunde.fuell).toBe("contrast/text-insufficient:fail");
+  });
+
+  test("eine Fläche bei opacity 0 deckt nichts ab", async ({ page }) => {
+    const befunde = await kontrastBefunde(page);
+    expect(befunde.glanz).toBe("contrast/text-insufficient:fail");
+  });
+});

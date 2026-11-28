@@ -346,7 +346,7 @@ wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
 Zeichenkette nicht minifiziert wird.
 
-**Stand 27.11.2026:** `inspector.js` **24,4 KB gzip** (98 %), nach der Tab-Reihenfolge.
+**Stand 28.11.2026:** `inspector.js` **24,7 KB gzip** (99 %), nach den Kontrast-Korrekturen.
 
 **Stand 26.11.2026:** `inspector.js` **23,9 KB gzip** (96 %). Der Build entfernt die
 Kommentare aus dem Stylesheet-String (Plugin in `scripts/bundle.js`), das hat die
@@ -524,7 +524,7 @@ aus `a11y-rules`) gegen den Layer in der Seite laufen — frische Seite je Fall,
 übersprungen. Bekannte Abweichungen stehen in `konformitaet-baseline.json`, der
 Test scheitert nur an **neuen**; Aktualisieren mit `UPDATE_BASELINE=1`.
 
-Stand nach Auswertung: **274 Abweichungen von 2.646** (10 %); der erste Lauf
+Stand nach Auswertung: **269 Abweichungen von 2.646** (10 %); der erste Lauf
 zeigte 429. 155 davon waren Läufer-Artefakte, drei Korrekturen:
 Fixtures verändern ihr DOM per `setTimeout` (400 ms Wartezeit), erwarten
 mehrere Viewports (wie auditmysite: 1280 und 390 Pixel, je Erwartung gilt das
@@ -547,11 +547,14 @@ Einzelprüfung der verbleibenden Abweichungen (Chromium):
   Bericht als *gelaufen* mit null Befunden, obwohl der Collector ihnen nichts
   liefert — das liest sich wie „bestanden" und widerspricht Regel 3. Gehört
   nach barrierlab: ohne Eingabe `capability_missing`.
-- **Echte Collector-Fehler:** `-webkit-text-fill-color` wird nicht gelesen
-  (`p#fill-dark`, Befund statt pass); visuell versteckter Text (`.sr-only`,
-  `p#sr-text`) wird auf Kontrast geprüft; Kontrast über Bildhintergrund
-  (`contrast_overlay_over_image`) ohne Verlaufs-/Bildbehandlung; Dunkelmodus
-  (`prefers-color-scheme`) wird nicht gemessen.
+- **Collector-Fehler, behoben:** `-webkit-text-fill-color` wird gelesen; Text
+  über einer absolut positionierten Fläche, die nicht sein Vorfahre ist
+  (Overlay, Bild daneben), ist `UNTESTED` statt gegen die Seite gemessen
+  (`opacity: 0` zählt nicht). Der Dunkelmodus war ein Läufer-Mangel — der
+  Läufer scannt jetzt auch mit `prefers-color-scheme: dark`.
+- **Offen:** visuell versteckter Text (`.sr-only`, `p#sr-text`) wird auf
+  Kontrast geprüft; die Regel ignoriert Schriftgröße 0, ein Ausschluss bräuchte
+  ein Signal im WASM.
 - **Verdikt eine Stufe darunter, in der Seite nicht besser entscheidbar:**
   `context/on-input` (Handler als `REVIEW` statt `FAIL`), `tables/header-missing`
   (fett gesetzte Kopfzeile), `contrast/text-undetermined` und

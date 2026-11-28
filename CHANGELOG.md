@@ -54,5 +54,8 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Fixed
 
+- **Collector:** contrast uses `-webkit-text-fill-color` when set, and text above an absolutely positioned
+  surface that is not its ancestor (overlay, image beside it) is reported `UNTESTED` instead of being measured
+  against the page background. Surfaces at `opacity: 0` do not count. Found by the conformance corpus.
 - **Site:** the link to the demo page in the screenshot caption on the start page is underlined,
   so it no longer depends on colour alone.
