@@ -563,8 +563,19 @@ Einzelprüfung der verbleibenden Abweichungen (Chromium):
 - **Bewusst anders:** `frames/cross-origin` steht als nicht erreichter Bereich
   in der Seitenleiste, nicht als Befund; `audit_exclude_*` prüft eine
   auditmysite-Konfiguration, die es hier nicht gibt.
-- **Offen, nicht untersucht:** `display/init-missing`, `targets/size` ohne
-  Selektor (9 Fixtures), `names/required-missing` (6 statt 4).
+- **Untersucht, kein Collector-Fehler:**
+  - `names/required-missing` (6 statt 4): der installierte Regelkern meldet
+    `meter` und `progressbar` hier statt unter `names/indicator-name-missing`,
+    die es in dieser Version nicht gibt (Regel unbekannt) — Regelstand, nicht
+    Adapter.
+  - `display/init-missing`: die Regel prüft den *ursprünglichen* HTML-Zustand
+    vor den Skripten; in der Seite ist er nicht mehr zu sehen, `REVIEW` bzw.
+    kein Befund ist die ehrliche Aussage.
+  - `targets/size` ohne Selektor (9 Fixtures): der Collector liefert für die
+    Bedienelemente Maße und `targets/size-enhanced` trifft (z. B.
+    `aria_and_widgets`); dass `targets/size` selbst schweigt, entscheidet der
+    Regelkern (Abstandsausnahme) — gehört, falls falsch, nach barrierlab.
+- **Offen:** `target_size_animation` (Befund hängt vom Zeitpunkt der Messung ab).
 
 ## Browser-Regressionstests
 
