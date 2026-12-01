@@ -51,3 +51,21 @@ test("mit Darstellungsdurchgang bleiben die Regeln ohne Sonde in der Gruppe", as
   expect(eintraege).not.toContain("orientation/root-rotated");
   expect(eintraege).not.toContain("frames/cross-origin");
 });
+
+test("überschreibt die Seite die Stil-API, läuft der Scan ohne Messung weiter", async ({
+  page,
+}) => {
+  await page.goto("/tests/browser/fixtures/sabotiert.html");
+  await page.waitForFunction(() => window.LiveAudit !== undefined);
+  const r = await page.evaluate(async () => {
+    const s = await window.LiveAudit.scan(document.documentElement, { rendering: true });
+    const dok = s.documents[0];
+    return {
+      fehler: dok?.renderingError,
+      kontrast: dok?.report.rule_runs.find((l) => l.rule_id === "contrast/text-insufficient"),
+    };
+  });
+  expect(r.fehler).toContain("sabotaged by the page");
+  // Nicht gemessen heißt nicht gelaufen, nie „bestanden".
+  expect(r.kontrast?.not_run).toBeDefined();
+});

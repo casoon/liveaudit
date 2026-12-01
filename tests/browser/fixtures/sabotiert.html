@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page that breaks the style API</title>
+    <script>
+      window.getComputedStyle = () => {
+        throw new Error("sabotaged by the page");
+      };
+    </script>
+  </head>
+  <body>
+    <main><h1>Sabotaged</h1><p>Some text.</p></main>
+    <script type="module">
+      import { enable } from "../../../dist/inspector.js";
+
+      enable();
+    </script>
+  </body>
+</html>

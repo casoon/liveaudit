@@ -47,6 +47,12 @@ export interface DocumentScan {
    * zugehörige Regel steht im Bericht als nicht gelaufen.
    */
   probes?: ProbeReport;
+  /**
+   * Die Seite hat die Browser-APIs, die die Messung braucht, unbrauchbar gemacht
+   * (überschriebene Prototypen). Das Dokument läuft dann ohne Messung; die
+   * seitenabhängigen Regeln stehen als nicht gelaufen im Bericht, nie als bestanden.
+   */
+  renderingError?: string;
 }
 
 export interface ScanResult {
@@ -156,20 +162,26 @@ export function scan(
 
     let report: Report;
     let probes: ProbeReport | undefined;
+    let renderingError: string | undefined;
     try {
       if (c.scopes !== null) arena.withScopes(c.scopes);
       if (options.rendering === true) {
         const view = pending.root.ownerDocument.defaultView;
         if (view !== null) {
           const renderingStarted = performance.now();
-          const r = collectRendering(collected.idToElement, c.nodes, view);
-          if (options.focus === true) measureFocus(collected.idToElement, r, view);
-          const gemessen = collectProbes(collected, r, view, options.probes ?? [], options.media);
-          probes = gemessen.report;
+          try {
+            const r = collectRendering(collected.idToElement, c.nodes, view);
+            if (options.focus === true) measureFocus(collected.idToElement, r, view);
+            const gemessen = collectProbes(collected, r, view, options.probes ?? [], options.media);
+            // Erst nach allen Messungen übergeben: Ein Abbruch lässt die Arena unberührt.
+            arena.withRendering(r.color, r.background, r.fontSizePx, r.fontWeight, r.flags);
+            arena.withLayout(r.layoutFlags, r.order, r.minWidthPx, r.bounds);
+            applyProbes(arena, gemessen.columns);
+            probes = gemessen.report;
+          } catch (fehler) {
+            renderingError = String((fehler as Error)?.message ?? fehler).slice(0, 200);
+          }
           renderingMs += performance.now() - renderingStarted;
-          arena.withRendering(r.color, r.background, r.fontSizePx, r.fontWeight, r.flags);
-          arena.withLayout(r.layoutFlags, r.order, r.minWidthPx, r.bounds);
-          applyProbes(arena, gemessen.columns);
         }
       }
       report = arena.run() as Report;
@@ -196,6 +208,7 @@ export function scan(
       idToElement: collected.idToElement,
       untested,
       probes,
+      renderingError,
     });
   }
 

@@ -59,6 +59,9 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Fixed
 
+- **Collector:** a page that overrides the style API (`getComputedStyle` and the like) no longer aborts the scan. The
+  document runs without the rendering pass, the rules that need it are reported as not run, and
+  `DocumentScan.renderingError` names the reason.
 - **Collector:** contrast uses `-webkit-text-fill-color` when set, and text above an absolutely positioned
   surface that is not its ancestor (overlay, image beside it) is reported `UNTESTED` instead of being measured
   against the page background. Surfaces at `opacity: 0` do not count. Found by the conformance corpus.

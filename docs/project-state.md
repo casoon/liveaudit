@@ -537,8 +537,9 @@ Rest: 127 *Regel unbekannt* (auditmysite-eigene Kennungen ohne
 angefordert: Bewegung, Orientierung, Textabstand, Medien), 59 *fehlt* (echte
 Kandidaten für Adapter-Fehler, verstreut: `contrast/text-undetermined`,
 Cross-Origin-Frames, Kontrast von Bedienelementen), 9 *Verstoß statt pass*,
-2 *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen, der Collector wirft),
-4 sonstige. `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
+4 sonstige. Die zwei *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen) sind
+behoben: Der Scan läuft ohne Messung weiter, `DocumentScan.renderingError`
+nennt den Grund. `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
 
 Einzelprüfung der verbleibenden Abweichungen (Chromium):
 
