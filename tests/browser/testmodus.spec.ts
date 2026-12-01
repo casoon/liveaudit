@@ -64,3 +64,29 @@ test("Der Layer räumt beim Schließen auf", async ({ page }) => {
   await expect.poll(() => stil(page, "plain", "color")).toBe("rgb(10, 20, 30)");
   await naechsterRahmen(page);
 });
+
+test("der Durchlauf bewegt den echten Fokus und gibt ihn dem Layer zurück", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "Safari tabt standardmäßig nur zu Formularfeldern.");
+  await oeffne(page, "/tests/browser/fixtures/taborder.html");
+  await zeige(page);
+  await page.locator(`${HOST} #liveaudit-test-walk`).click();
+  const hud = page.locator(`${HOST} span`, { hasText: /Stop 1 of \d+/ });
+  await expect(hud).toBeVisible();
+  // Reihenfolge laut Tab-Test: e, d, a, b, c.
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("e");
+  await page.keyboard.press("Alt+ArrowRight");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("d");
+  await page.keyboard.press("Alt+ArrowLeft");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("e");
+  await page.keyboard.press("Escape");
+  await expect(hud).toHaveCount(0);
+  // Der Fokus war beim Start im Layer (dort liegt der Knopf) und kehrt dorthin zurück.
+  await expect(page.locator(`${HOST} #liveaudit-test-walk`)).toBeFocused();
+  await expect(page.locator(`${HOST} #liveaudit-test-walk`)).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});

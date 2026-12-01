@@ -8,7 +8,8 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Added
 
-- **Test mode:** *Text spacing* (WCAG 1.4.12 values) and *No CSS* switches in the sidebar. Loaded on first use
+- **Test mode:** *Text spacing* (WCAG 1.4.12 values), *No CSS* and *Focus walk* (real focus along the computed Tab
+  order, step by step, flags stops where focus does not land) switches in the sidebar. Loaded on first use
   from `testmode.js` (published next to `inspector.js`), undone on `hide()`. No attribute or inline style on the
   inspected tree; see [docs/decisions.md](docs/decisions.md).
 - **Collector:** playback measurement of autoplay media (`probes: ["media"]`, `media/audio-autoplay-measured`,

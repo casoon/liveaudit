@@ -63,12 +63,13 @@ press one button and the layer appears over the documentation site itself.
 **Tab order on the page:** a switch in the sidebar numbers what the Tab key reaches, computed from the DOM
 without moving focus.
 
-**Test mode:** two reversible switches in the sidebar — *Text spacing* (the WCAG 1.4.12 values) and *No CSS*
-(the page's stylesheets off) — for the judgement a scan cannot make. They are loaded on first use
+**Test mode:** three switches in the sidebar for the judgement a scan cannot make — *Text spacing* (the WCAG 1.4.12
+values), *No CSS* (the page's stylesheets off) and *Focus walk* (moves the real focus along the Tab order, `Alt+←`/`Alt+→`,
+`Esc`; it reports when focus does not land). They are loaded on first use
 (`testmode.js`, next to `inspector.js`) and undone when the layer closes. `prefers-reduced-motion`,
 forced colors, browser zoom and viewport width cannot be set from inside a page, so they are not imitated.
 
-Still open: step-by-step keyboard and form tests.
+Still open: a form test.
 
 | | Status |
 |---|---|
@@ -215,7 +216,7 @@ when LiveAudit changes.
 
 ### Budget
 
-The build enforces a size budget and fails when it is exceeded: 25 KB gzip for
+The build enforces a size budget and fails when it is exceeded: 26 KB gzip for
 `inspector.js`, 200 KB for the WebAssembly module. A budget that is only reported
 is not a budget.
 

@@ -268,8 +268,9 @@ function ansichtsSchalter(
 }
 
 const TESTS: readonly (readonly [string, string, string])[] = [
-  ["spacing", "Text spacing", "WCAG 1.4.12 values applied. Look for clipped or overlapping text."],
-  ["nocss", "No CSS", "Page stylesheets off. Does the reading order still make sense?"],
+  ["spacing", "Text spacing", "WCAG 1.4.12 values. Clipped text?"],
+  ["walk", "Focus walk", "Moves focus along the Tab order. Alt+←/→, Esc."],
+  ["nocss", "No CSS", "Stylesheets off. Order still sound?"],
 ];
 
 /** Die Nummern der Tabreihenfolge — eine Ansicht, kein Befund, und ohne den Fokus zu bewegen. */
@@ -277,7 +278,7 @@ function tabOrderSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
   return ansichtsSchalter(
     "taborder",
     "Tab order",
-    "Numbers where the Tab key goes, computed from the page. Nothing is focused.",
+    "Numbers the Tab key order, computed. Nothing is focused.",
     state.tabOrder,
     () => cb.onToggleTabOrder(!state.tabOrder),
   );

@@ -151,7 +151,7 @@ class InspectorLayer {
   private weightOpen = false;
   private query = "";
   private tabOrderOn = false;
-  private tests = new Set<string>();
+  private tests: ReadonlySet<string> = new Set();
   private tabNumbers: { el: Element; scanned: DocumentScan; badge: HTMLElement }[] = [];
   private closedGroups = new Set<string>();
   /** Dateien von LiveAudit selbst — zählen nicht zum Seitengewicht. */
@@ -320,10 +320,8 @@ class InspectorLayer {
   /** Entfernt den Layer wieder — danach ist von LiveAudit nichts mehr im DOM. */
   hide(): void {
     if (this.host === null) return;
-    if (this.tests.size > 0) {
-      this.tests.clear();
-      void testmodus().then((m) => m.zuruecksetzen());
-    }
+    if (this.tests.size > 0) testmodus().then((m) => m.zuruecksetzen());
+    this.tests = new Set();
 
     const inside = this.host.contains(document.activeElement);
     this.unlisten();
@@ -479,10 +477,13 @@ class InspectorLayer {
           this.render();
         },
         onToggleTest: (id, an) => {
-          if (an) this.tests.add(id);
-          else this.tests.delete(id);
-          void testmodus().then((m) => {
-            m.schalte(id, an);
+          testmodus().then((m) => {
+            m.schalte(id, an, {
+              karte: this.result?.documents[0]?.idToElement,
+              wurzel: this.root,
+              fertig: () => this.render(),
+            });
+            this.tests = m.angeschaltet;
             this.render();
           });
         },

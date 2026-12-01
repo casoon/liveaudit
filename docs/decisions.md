@@ -197,7 +197,7 @@ unter `style-src 'self'` fest, gegengeprüft mit dem alten `<style>`.
 ## Bundle-Budget wird im Build erzwungen
 
 Entschieden: Der Build bricht ab, wenn `dist/` die festgelegten Grenzen
-überschreitet — 25 KB gzip für `inspector.js`, 200 KB gzip für das WASM-Modul.
+überschreitet — 26 KB gzip für `inspector.js`, 200 KB gzip für das WASM-Modul.
 
 *Grund:* Ein Budget, das nur berichtet wird, ist keins. Die Größe wächst
 schleichend mit jeder Regel und jedem UI-Detail; ohne Abbruch merkt es niemand,
@@ -220,6 +220,13 @@ alten Grenze. Die Grenze soll Wachstum sichtbar machen, nicht Funktionen
 verhindern: Ob 20 oder 25 KB, ist für den Einsatz nicht entscheidend — wichtig
 ist, dass jede Anhebung bewusst geschieht. Optimieren oder Weglassen bleibt die
 andere Möglichkeit, wenn eine Erweiterung sie nahelegt.
+
+*Angehoben am 01.12.2026:* Das JavaScript-Budget von 25 auf 26 KB. Der
+Test-Modus liegt bereits in einem eigenen, nachgeladenen Chunk (`testmode.js`,
+eigenes Budget 2 KB); im Kern bleiben nur die Schalter und die Übergabe der
+Tab-Reihenfolge. Das reichte nicht mehr unter 25 KB (25,0 nach mehrfachem
+Kürzen von Texten). Der Kern ist der Preis jeder Seite, deshalb nur ein
+Kilobyte.
 
 *Angehoben am 09.11.2026:* Das WASM-Budget von 100 auf 180 KB. Mit
 `@casoon/a11y-wasm` 0.15.2 (`a11y-rules` 0.28.3, 169 Regelkennungen statt der
