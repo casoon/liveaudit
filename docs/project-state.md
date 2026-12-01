@@ -346,7 +346,7 @@ wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
 Zeichenkette nicht minifiziert wird.
 
-**Stand 28.11.2026:** `inspector.js` **24,7 KB gzip** (99 %), nach den Kontrast-Korrekturen.
+**Stand 01.12.2026:** `inspector.js` **24,9 KB gzip** (100 % von 25 KB, 147 Byte Luft), `testmode.js` 0,5 KB gzip (eigenes Budget 2 KB), nach dem Test-Modus.
 
 **Stand 26.11.2026:** `inspector.js` **23,9 KB gzip** (96 %). Der Build entfernt die
 Kommentare aus dem Stylesheet-String (Plugin in `scripts/bundle.js`), das hat die

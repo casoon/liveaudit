@@ -8,6 +8,7 @@ site/dist/
 # Von npm/package.json (prepublishOnly) aus dist/ kopiert.
 npm/inspector.js
 npm/inspector.js.map
+npm/testmode.js
 npm/a11y_wasm_bg.wasm
 npm/LICENSE
 # Playwright: Spuren und Bericht eines Laufs.

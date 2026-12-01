@@ -63,7 +63,12 @@ press one button and the layer appears over the documentation site itself.
 **Tab order on the page:** a switch in the sidebar numbers what the Tab key reaches, computed from the DOM
 without moving focus.
 
-Still open: checks that need interaction — a test mode with step-by-step keyboard, form and zoom tests.
+**Test mode:** two reversible switches in the sidebar — *Text spacing* (the WCAG 1.4.12 values) and *No CSS*
+(the page's stylesheets off) — for the judgement a scan cannot make. They are loaded on first use
+(`testmode.js`, next to `inspector.js`) and undone when the layer closes. `prefers-reduced-motion`,
+forced colors, browser zoom and viewport width cannot be set from inside a page, so they are not imitated.
+
+Still open: step-by-step keyboard and form tests.
 
 | | Status |
 |---|---|

@@ -285,6 +285,14 @@ Teilbaum, nicht das Dokument als Ganzes.
   Vor solchen Messungen wird der Host kurzzeitig ausgeblendet, oder es wird
   `document.elementsFromPoint()` verwendet und der Host aus dem Ergebnis gefiltert.
 
+*Test-Modus (01.12.2026):* Die Schalter „Text spacing" und „No CSS" ändern die
+Darstellung des ganzen Dokuments, auf ausdrücklichen Klick, umkehrbar und ohne
+den Teilbaum anzufassen: Der Textabstand kommt über `document.adoptedStyleSheets`,
+„No CSS" über `CSSStyleSheet.disabled` — kein Attribut, kein Inline-Style.
+`hide()` stellt den Ausgang her. Inline-Stile der Seite bleiben bei „No CSS"
+bestehen; sie zu entfernen wäre eine Mutation. Der Code liegt in `testmode.js`,
+das erst beim ersten Schalter geladen wird, damit `inspector.js` im Budget bleibt.
+
 ## Phasenweise Analyse statt Vollscan
 
 Entschieden: Die Analyse läuft in drei Phasen (Struktur → Accessibility

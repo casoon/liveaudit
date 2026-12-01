@@ -65,6 +65,19 @@ await build({
   legalComments: "none",
 });
 
+// Der Test-Modus ist ein eigener Einstieg und wird erst beim ersten Schalter
+// geladen (`import()` in packages/ui/src/index.ts) — er zählt nicht zum Kern.
+await build({
+  entryPoints: [join(root, "packages", "ui", "src", "testmode.ts")],
+  outfile: join(dist, "testmode.js"),
+  bundle: true,
+  format: "esm",
+  target: "es2023",
+  platform: "browser",
+  minify: true,
+  legalComments: "none",
+});
+
 // Der Glue löst das Modul über `new URL("a11y_wasm_bg.wasm", import.meta.url)`
 // auf, deshalb muss die Datei neben inspector.js genau so heißen.
 await copyFile(wasm, join(dist, "a11y_wasm_bg.wasm"));
@@ -77,6 +90,7 @@ await copyFile(wasm, join(dist, "a11y_wasm_bg.wasm"));
  */
 const BUDGET_KB_GZIP = {
   "inspector.js": 25,
+  "testmode.js": 2,
   "a11y_wasm_bg.wasm": 200,
 };
 

@@ -79,6 +79,8 @@ export interface PanelState {
   weightOpen: boolean;
   /** Nummern der Tabreihenfolge auf der Seite. */
   tabOrder: boolean;
+  /** Eingeschaltete Tests des Test-Modus. */
+  tests: ReadonlySet<string>;
 }
 
 /**
@@ -112,6 +114,7 @@ export interface PanelCallbacks {
   onToggleLive(an: boolean): void;
   onToggleWeight(offen: boolean): void;
   onToggleTabOrder(an: boolean): void;
+  onToggleTest(id: string, an: boolean): void;
 }
 
 const WEIGHT_LABEL: Record<WeightCategory, string> = {
@@ -247,25 +250,46 @@ function liveSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
   ]);
 }
 
-/** Die Nummern der Tabreihenfolge — eine Ansicht, kein Befund, und ohne den Fokus zu bewegen. */
-function tabOrderSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
+/** Ein Ansichtsschalter: Knopf mit `aria-pressed` und einem erklärenden Satz. */
+function ansichtsSchalter(
+  id: string,
+  label: string,
+  note: string,
+  an: boolean,
+  onClick: () => void,
+): HTMLElement {
   const button = el(
     "button",
-    {
-      type: "button",
-      class: "action",
-      id: "liveaudit-taborder",
-      "aria-pressed": String(state.tabOrder),
-    },
-    ["Tab order"],
+    { type: "button", class: "action", id: `liveaudit-${id}`, "aria-pressed": String(an) },
+    [label],
   );
-  button.addEventListener("click", () => cb.onToggleTabOrder(!state.tabOrder));
-  return el("div", { class: "taborder" }, [
-    button,
-    el("span", { class: "live-note" }, [
-      "Numbers where the Tab key goes, computed from the page. Nothing is focused.",
-    ]),
-  ]);
+  button.addEventListener("click", onClick);
+  return el("div", { class: "taborder" }, [button, el("span", { class: "live-note" }, [note])]);
+}
+
+const TESTS: readonly (readonly [string, string, string])[] = [
+  ["spacing", "Text spacing", "WCAG 1.4.12 values applied. Look for clipped or overlapping text."],
+  ["nocss", "No CSS", "Page stylesheets off. Does the reading order still make sense?"],
+];
+
+/** Die Nummern der Tabreihenfolge — eine Ansicht, kein Befund, und ohne den Fokus zu bewegen. */
+function tabOrderSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement {
+  return ansichtsSchalter(
+    "taborder",
+    "Tab order",
+    "Numbers where the Tab key goes, computed from the page. Nothing is focused.",
+    state.tabOrder,
+    () => cb.onToggleTabOrder(!state.tabOrder),
+  );
+}
+
+/** Darstellungen, die eine Person beurteilt — umkehrbar, ohne den Teilbaum zu verändern. */
+function testSchalter(state: PanelState, cb: PanelCallbacks): HTMLElement[] {
+  return TESTS.map(([id, label, note]) =>
+    ansichtsSchalter(`test-${id}`, label, note, state.tests.has(id), () =>
+      cb.onToggleTest(id, !state.tests.has(id)),
+    ),
+  );
 }
 
 /**
@@ -338,6 +362,7 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
       ]),
       ...(state.live.verfuegbar ? [liveSchalter(state, cb)] : []),
       tabOrderSchalter(state, cb),
+      ...testSchalter(state, cb),
       // Die vier Zähler sind die vier Filter: Zahl, Zustand, Erklärung — und
       // UNTESTED steht gleichrangig neben FAIL. Der Erklärtext bleibt sichtbar.
       el(

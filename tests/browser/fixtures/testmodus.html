@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test-Modus</title>
+<style>
+  body { font: 16px/1.2 sans-serif; color: rgb(10, 20, 30); }
+  p { margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test mode</h1>
+  <p id="absatz" style="color: rgb(1, 2, 3)">Ein Absatz mit Inline-Stil.</p>
+  <p id="plain">Ein Absatz ohne.</p>
+</main>
+<script type="module">
+  import { enable } from "../../../dist/inspector.js";
+
+  enable();
+</script>
+</body>
+</html>

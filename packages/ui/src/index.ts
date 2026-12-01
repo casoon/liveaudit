@@ -151,6 +151,7 @@ class InspectorLayer {
   private weightOpen = false;
   private query = "";
   private tabOrderOn = false;
+  private tests = new Set<string>();
   private tabNumbers: { el: Element; scanned: DocumentScan; badge: HTMLElement }[] = [];
   private closedGroups = new Set<string>();
   /** Dateien von LiveAudit selbst — zählen nicht zum Seitengewicht. */
@@ -319,6 +320,10 @@ class InspectorLayer {
   /** Entfernt den Layer wieder — danach ist von LiveAudit nichts mehr im DOM. */
   hide(): void {
     if (this.host === null) return;
+    if (this.tests.size > 0) {
+      this.tests.clear();
+      void testmodus().then((m) => m.zuruecksetzen());
+    }
 
     const inside = this.host.contains(document.activeElement);
     this.unlisten();
@@ -441,6 +446,7 @@ class InspectorLayer {
         weight: this.weight,
         weightOpen: this.weightOpen,
         tabOrder: this.tabOrderOn,
+        tests: this.tests,
       },
       {
         onSelect: (key) => this.select(key, true),
@@ -471,6 +477,14 @@ class InspectorLayer {
         onToggleTabOrder: (an) => {
           this.tabOrderOn = an;
           this.render();
+        },
+        onToggleTest: (id, an) => {
+          if (an) this.tests.add(id);
+          else this.tests.delete(id);
+          void testmodus().then((m) => {
+            m.schalte(id, an);
+            this.render();
+          });
         },
         onToggleWeight: (offen) => {
           this.weightOpen = offen;
@@ -785,6 +799,11 @@ export function setOwnResources(urls: readonly string[]): void {
 
 export function dock(side: DockSide): void {
   layer.setDock(side);
+}
+
+/** Der Test-Modus liegt neben `inspector.js` und wird erst beim ersten Schalter geladen. */
+function testmodus(): Promise<typeof import("./testmode.ts")> {
+  return import(new URL("testmode.js", import.meta.url).href);
 }
 
 /** Entfernt den Inspector-Layer aus dem Dokument. */
