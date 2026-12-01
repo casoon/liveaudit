@@ -14,7 +14,12 @@ Das Script lädt die WASM-Analyse-Engine selbst nach und zeigt Befunde direkt au
 der untersuchten Seite an (Inspector-Layer), statt einen externen Report zu
 erzeugen — das ist der Unterschied zu Lighthouse/klassischen Scan-Reports.
 
-## Status (30.09.2026)
+## Status (01.12.2026)
+
+Seit der letzten Veröffentlichung (0.2.0, 30.09.2026) ist der Test-Modus
+hinzugekommen, dazu Korrekturen am Kontrast-Collector und am Scan
+(siehe `CHANGELOG.md`, `[Unreleased]`); der Stand darunter beschreibt die
+Veröffentlichung.
 
 **LiveAudit ist veröffentlicht.** Das Repository liegt öffentlich unter
 [github.com/casoon/liveaudit](https://github.com/casoon/liveaudit) unter MIT, die
@@ -608,7 +613,11 @@ greifen: `pointer-events: auto` am Host lässt die Host-Zusicherung und den Klic
 neben dem Layer fallen, eine entfernte Fokusrückgabe genau den Fokusfall — und
 sonst nichts.
 
-**Chromium und WebKit laufen beide durch** (33 von 33, zuletzt am 29.09.2026, ohne Anpassung am Test).
+**Chromium läuft vollständig durch** (zuletzt 01.12.2026). **WebKit** überspringt die
+zwei Medientests (WebKit startet ungemuteten Ton nicht von selbst) und markiert einen
+Sondentest als `fixme`: Nach der Textabstand-Messung scrollt WebKit ein fokussiertes
+Textfeld asynchron wieder ins Bild (Scrollposition 0 statt 800); eine Rücknahme im
+Scan genügt dort nicht. Betrifft nur die Sonde `spacing` mit fokussiertem Feld.
 **Firefox startet auf dieser Maschine nicht**: „Could not find profile folder",
 auch nach `playwright install --force firefox` und außerhalb der Sandbox. Das
 ist ein Einrichtungsproblem, kein Befund am Layer — die Projekte sind

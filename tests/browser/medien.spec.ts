@@ -54,7 +54,9 @@ test("ohne Anforderung bleibt die Regel nicht gelaufen", async ({ page }) => {
 
 test("hörbarer Ton ohne Bedienung ergibt einen Befund, die anderen Fälle nicht", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === "webkit", "WebKit startet ungemuteten Ton nicht von selbst.");
   const e = await scanne(page, ["media"]);
   expect(e.notRun).toBeUndefined();
   expect(e.spalte).toBe(5);
@@ -72,7 +74,11 @@ test("hörbarer Ton ohne Bedienung ergibt einen Befund, die anderen Fälle nicht
   expect(e.nach.still ?? []).not.toContain(`${REGEL}:fail`);
 });
 
-test("die Messung verändert die Seite nicht und lässt die Medien laufen", async ({ page }) => {
+test("die Messung verändert die Seite nicht und lässt die Medien laufen", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit startet ungemuteten Ton nicht von selbst.");
   await page.waitForFunction(() => !(document.getElementById("laut") as HTMLAudioElement).paused);
   const vorher = await page.evaluate(() => document.documentElement.outerHTML);
   const e = await scanne(page, ["media"]);
