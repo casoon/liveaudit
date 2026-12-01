@@ -90,3 +90,33 @@ test("der Durchlauf bewegt den echten Fokus und gibt ihn dem Layer zurück", asy
     "false",
   );
 });
+
+test("der Formulartest listet ungültige Felder und sendet nichts", async ({ page }) => {
+  await oeffne(page, "/tests/browser/fixtures/formulare.html");
+  await zeige(page);
+  let gesendet = false;
+  page.on("request", (r) => {
+    if (r.url().includes("/gesendet")) gesendet = true;
+  });
+  await page.locator(`${HOST} #liveaudit-test-forms`).click();
+  const lies = () =>
+    page.evaluate(
+      (h) =>
+        [
+          ...(document.querySelector(h)?.shadowRoot?.querySelectorAll(".root > div > div > div") ??
+            []),
+        ].map((e) => e.textContent ?? ""),
+      HOST,
+    );
+  await expect.poll(async () => (await lies()).length).toBe(2);
+  const zeilen = await lies();
+  // Das Feld mit `aria-describedby` ist verbunden, das andere nicht.
+  expect(zeilen.find((z) => z.includes("#name"))).toContain("linked “Please enter your name.”");
+  expect(zeilen.find((z) => z.includes("#mail"))).toContain("message not linked");
+  expect(gesendet).toBe(false);
+  await page.locator(`${HOST} .root > div > button`, { hasText: "End" }).click();
+  await expect(page.locator(`${HOST} #liveaudit-test-forms`)).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});

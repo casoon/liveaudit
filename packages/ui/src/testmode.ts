@@ -8,7 +8,8 @@
  * `document.adoptedStyleSheets`, „Ohne CSS" über `CSSStyleSheet.disabled`. Beides
  * ist vollständig umkehrbar, und `zuruecksetzen()` stellt den Ausgang her.
  *
- * Der Tastatur-Durchlauf bewegt den echten Fokus Schritt für Schritt über die
+ * Der Formulartest löst die Validierung aus, ohne zu senden, und zeigt je ungültigem
+ * Feld, ob die Meldung mit ihm verbunden ist. Der Tastatur-Durchlauf bewegt den echten Fokus Schritt für Schritt über die
  * berechnete Tab-Reihenfolge. Das ist ein Eingriff, den die Seite spürt
  * (`focus`/`blur`-Handler laufen) — deshalb nur auf Klick, und der Fokus kehrt
  * am Ende dorthin zurück, wo er war. Die Person beurteilt, was sie sieht; der
@@ -88,25 +89,82 @@ function beschreibe(el: Element): string {
   return `<${el.localName}${kennung}>${text === "" ? "" : ` “${text}”`}`;
 }
 
+const HUD_STIL =
+  "position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;" +
+  "pointer-events:auto;background:#111;color:#fff;font:13px/1.4 system-ui,sans-serif;" +
+  "padding:8px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;" +
+  "max-width:90vw;max-height:50vh;overflow:auto;flex-wrap:wrap";
+
+function knopf(label: string, tat: () => void): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", tat);
+  return b;
+}
+
+/** Die Anzeige unten; `ende` räumt auf und gibt den Fokus an den Knopf im Layer zurück. */
+function anzeige(k: { wurzel: Element; fertig(): void }, id: string, inhalt: Node[]): () => void {
+  const hud = document.createElement("div");
+  hud.setAttribute("style", HUD_STIL);
+  hud.append(...inhalt);
+  k.wurzel.append(hud);
+  const ende = (): void => {
+    hud.remove();
+    beendeDurchlauf = null;
+    angeschaltet.delete(id);
+    k.fertig();
+    k.wurzel.querySelector<HTMLElement>(`#liveaudit-test-${id}`)?.focus();
+  };
+  beendeDurchlauf = ende;
+  angeschaltet.add(id);
+  return ende;
+}
+
+const beschreibeMeldung = (feld: HTMLInputElement): string => {
+  const ids = (feld.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  const text = ids
+    .map((i) => document.getElementById(i)?.textContent?.trim() ?? "")
+    .filter(Boolean)
+    .join(" ");
+  const verbunden = text !== "" ? `linked “${text.slice(0, 50)}”` : "message not linked";
+  const aria = feld.getAttribute("aria-invalid") === "true" ? "aria-invalid" : "not aria-invalid";
+  return `${beschreibe(feld)} — ${feld.validationMessage} — ${verbunden}; ${aria}`;
+};
+
+/**
+ * Löst die Validierung aus, ohne zu senden: `reportValidity()` zeigt die
+ * Meldung des Browsers und fokussiert das erste ungültige Feld, wie es eine
+ * Person erlebt. Die `invalid`-Handler der Seite laufen dabei. Die Auswertung
+ * kommt kurz danach, damit Skripte ihre Fehlertexte setzen können.
+ */
+function formulare(k: { wurzel: Element; fertig(): void }): void {
+  const text = document.createElement("div");
+  let ende: () => void = () => {};
+  ende = anzeige(k, "forms", [text, knopf("End", () => ende())]);
+  const formulare = [...document.forms];
+  const erstes = formulare.find((f) => !f.checkValidity());
+  erstes?.reportValidity();
+  setTimeout(() => {
+    const felder = formulare.flatMap((f) =>
+      ([...f.elements] as HTMLInputElement[]).filter((e) => e.willValidate && !e.validity.valid),
+    );
+    text.replaceChildren(
+      ...(felder.length === 0
+        ? [`${formulare.length} form(s) valid.`]
+        : felder.map((f) => {
+            const zeile = document.createElement("div");
+            zeile.textContent = beschreibeMeldung(f);
+            return zeile;
+          })),
+    );
+  }, 150);
+}
+
 function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element }): void {
   let i = -1;
-  const hud = document.createElement("div");
-  hud.setAttribute(
-    "style",
-    "position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;" +
-      "pointer-events:auto;background:#111;color:#fff;font:13px/1.4 system-ui,sans-serif;" +
-      "padding:8px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;" +
-      "max-width:90vw;flex-wrap:wrap",
-  );
   const text = document.createElement("span");
   text.setAttribute("style", "flex:1 1 20em");
-  const knopf = (label: string, tat: () => void): HTMLButtonElement => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.addEventListener("click", tat);
-    return b;
-  };
   const schritt = (richtung: number): void => {
     const n = k.elemente.length;
     if (n === 0) return;
@@ -116,18 +174,10 @@ function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element 
     ziel.scrollIntoView?.({ block: "nearest" });
     const gelandet = document.activeElement === ziel;
     text.textContent = `Stop ${i + 1} of ${n}: ${beschreibe(ziel)}${
-      gelandet ? "" : " — focus did not land here"
+      gelandet ? "" : " — focus did not land"
     }`;
   };
-  const ende = (): void => {
-    document.removeEventListener("keydown", taste, true);
-    hud.remove();
-    beendeDurchlauf = null;
-    angeschaltet.delete("walk");
-    k.fertig();
-    // Der Durchlauf startet aus dem Layer; dorthin, zum Knopf, kehrt der Fokus zurück.
-    k.wurzel.querySelector<HTMLElement>("#liveaudit-test-walk")?.focus();
-  };
+  let ende: () => void = () => {};
   const taste = (e: KeyboardEvent): void => {
     if (e.key === "Escape") ende();
     else if (e.altKey && e.key === "ArrowRight") schritt(1);
@@ -136,25 +186,29 @@ function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element 
     e.preventDefault();
     e.stopPropagation();
   };
-  text.textContent = `${k.elemente.length} stops. Next: Alt+→, back: Alt+←, end: Esc.`;
-  hud.append(
+  text.textContent = `${k.elemente.length} stops. Alt+←/→, Esc.`;
+  const raus = anzeige(k, "walk", [
     text,
     knopf("Back", () => schritt(-1)),
     knopf("Next", () => schritt(1)),
-    knopf("End", ende),
-  );
-  k.wurzel.append(hud);
-  document.addEventListener("keydown", taste, true);
+    knopf("End", () => ende()),
+  ]);
+  ende = () => {
+    document.removeEventListener("keydown", taste, true);
+    raus();
+  };
   beendeDurchlauf = ende;
+  document.addEventListener("keydown", taste, true);
   schritt(1);
 }
 
 /** Schaltet einen Test ein oder aus. Unbekannte Kennungen tun nichts. */
 export function schalte(id: string, an: boolean, kontext?: DurchlaufKontext): void {
-  if (id === "walk") {
+  if (id === "walk" || id === "forms") {
     if (an && kontext?.karte !== undefined && kontext.wurzel !== null && beendeDurchlauf === null) {
-      angeschaltet.add("walk");
-      durchlauf({ ...kontext, wurzel: kontext.wurzel, elemente: tabOrder(kontext.karte) });
+      const k = { ...kontext, wurzel: kontext.wurzel };
+      if (id === "walk") durchlauf({ ...k, elemente: tabOrder(kontext.karte) });
+      else formulare(k);
     } else if (!an) beendeDurchlauf?.();
     return;
   }

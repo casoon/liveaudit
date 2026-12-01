@@ -64,12 +64,12 @@ press one button and the layer appears over the documentation site itself.
 without moving focus.
 
 **Test mode:** three switches in the sidebar for the judgement a scan cannot make — *Text spacing* (the WCAG 1.4.12
-values), *No CSS* (the page's stylesheets off) and *Focus walk* (moves the real focus along the Tab order, `Alt+←`/`Alt+→`,
-`Esc`; it reports when focus does not land). They are loaded on first use
+values), *No CSS* (the page's stylesheets off) *Focus walk* (moves the real focus along the Tab order, `Alt+←`/`Alt+→`,
+`Esc`; it reports when focus does not land) and *Form errors* (runs validation without sending and lists each invalid
+field with whether its message is linked). They are loaded on first use
 (`testmode.js`, next to `inspector.js`) and undone when the layer closes. `prefers-reduced-motion`,
 forced colors, browser zoom and viewport width cannot be set from inside a page, so they are not imitated.
 
-Still open: a form test.
 
 | | Status |
 |---|---|

@@ -270,6 +270,7 @@ function ansichtsSchalter(
 const TESTS: readonly (readonly [string, string, string])[] = [
   ["spacing", "Text spacing", "WCAG 1.4.12 values. Clipped text?"],
   ["walk", "Focus walk", "Moves focus along the Tab order. Alt+←/→, Esc."],
+  ["forms", "Form errors", "Runs validation, sends nothing. Is each message linked?"],
   ["nocss", "No CSS", "Stylesheets off. Order still sound?"],
 ];
 
