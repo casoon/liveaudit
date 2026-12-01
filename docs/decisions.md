@@ -221,6 +221,10 @@ verhindern: Ob 20 oder 25 KB, ist für den Einsatz nicht entscheidend — wichti
 ist, dass jede Anhebung bewusst geschieht. Optimieren oder Weglassen bleibt die
 andere Möglichkeit, wenn eine Erweiterung sie nahelegt.
 
+*Angehoben am 01.12.2026:* Das Budget des Test-Modus-Chunks `testmode.js` von 2
+auf 3 KB; mit dem Formulartest lag er bei 2.041 von 2.048 Byte. Der Chunk wird
+nur bei Gebrauch geladen und belastet den Kern nicht.
+
 *Angehoben am 01.12.2026:* Das JavaScript-Budget von 25 auf 26 KB. Der
 Test-Modus liegt bereits in einem eigenen, nachgeladenen Chunk (`testmode.js`,
 eigenes Budget 2 KB); im Kern bleiben nur die Schalter und die Übergabe der
