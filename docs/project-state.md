@@ -519,48 +519,45 @@ Der eigene Layer ist von der Beobachtung ausgenommen. Ohne das liefe der Modus
 im Kreis: `show()` hängt den Host an `<body>` und setzt Inline-Stile an ihm,
 beides Mutationen, und jede löste den nächsten Scan aus.
 
-## Konformitäts-Korpus (27.11.2026)
+## Konformitäts-Korpus (02.12.2026)
 
-`tests/browser/konformitaet.spec.ts` lässt das Korpus aus auditmysite
-(`tests/fixtures/detection_corpus`, 236 Fälle, 2.646 Erwartungen, Regelkennungen
-aus `a11y-rules`) gegen den Layer in der Seite laufen — frische Seite je Fall,
-`rendering`, `focus` und die Sonden `paste`/`focus`/`spacing`. Der Ort kommt aus
-`LIVEAUDIT_CORPUS` (vorgegeben `../auditmysite/...`); fehlt das Korpus, wird
-übersprungen. Bekannte Abweichungen stehen in `konformitaet-baseline.json`, der
-Test scheitert nur an **neuen**; Aktualisieren mit `UPDATE_BASELINE=1`.
+`tests/browser/konformitaet.spec.ts` lässt das gemeinsame Korpus aus barrierlab
+(`corpus/`, 231 Fälle, 2.488 Erwartungen, Regelkennungen aus `a11y-rules`; barrierlab#293)
+gegen den Layer in der Seite laufen — frische Seite je Fall, `rendering`, `focus`
+und die Sonden `paste`/`focus`/`spacing`. Die Revision steht in
+`tests/browser/korpus-revision.txt`; der Checkout `../barrierlab` muss darauf
+stehen, sonst scheitert ein eigener Test. `LIVEAUDIT_CORPUS` überschreibt den Ort
+(ohne Revisionsprüfung); fehlt das Korpus, wird übersprungen. Erwartungen mit
+`requires: ["tier:stylesheets"]` überspringt der Läufer (58), weil der Collector
+keine Stylesheets liefert. Bekannte Abweichungen stehen in
+`konformitaet-baseline.json`, der Test scheitert nur an **neuen**; Aktualisieren
+mit `UPDATE_BASELINE=1`.
 
-Stand nach Auswertung: **269 Abweichungen von 2.646** (10 %); der erste Lauf
-zeigte 429. 155 davon waren Läufer-Artefakte, drei Korrekturen:
-Fixtures verändern ihr DOM per `setTimeout` (400 ms Wartezeit), erwarten
-mehrere Viewports (wie auditmysite: 1280 und 390 Pixel, je Erwartung gilt das
-Maximum) und adressieren Frame-Inhalte als `iframe#x [frame] input#y` (Befunde
-aus allen Dokumenten, Frame-Selektoren gegen das Frame-Dokument geprüft).
+Stand: **110 Abweichungen** (vorher 253 gegen das auditmysite-Korpus; dessen
+auditmysite-eigene Kennungen stehen nicht mehr darin). Der Läufer wartet 400 ms
+(Fixtures verändern ihr DOM per `setTimeout`), scannt 1280, 390 Pixel und dunkel
+(je Erwartung gilt das Maximum) und prüft Frame-Inhalte als
+`iframe#x [frame] input#y` gegen das Frame-Dokument.
 
-Rest: 127 *Regel unbekannt* (auditmysite-eigene Kennungen ohne
-`a11y-rules`-Gegenstück: `focus-visible`, `video-caption`,
-`html-content-model` …), 73 *nicht gelaufen* (Tier oder Sonde nicht
-angefordert: Bewegung, Orientierung, Textabstand, Medien), 59 *fehlt* (echte
-Kandidaten für Adapter-Fehler, verstreut: `contrast/text-undetermined`,
-Cross-Origin-Frames, Kontrast von Bedienelementen), 9 *Verstoß statt pass*,
-4 sonstige. Die zwei *Scan-Fehler* (Fixtures überschreiben DOM-Prototypen) sind
-behoben: Der Scan läuft ohne Messung weiter, `DocumentScan.renderingError`
-nennt den Grund. `manual/*` gilt als erfüllt, wenn es `UNTESTED` ist.
+Rest: 67 *nicht gelaufen* (Tier oder Sonde nicht angefordert: Bewegung,
+Orientierung, Textabstand, Medien, `capability_missing` ohne Eingabe), 39 *fehlt*
+(verstreut: `contrast/text-undetermined`, Cross-Origin-Frames, `targets/size`),
+1 *Verstoß statt pass*, 3 *Befund review*.
 
 Einzelprüfung der verbleibenden Abweichungen (Chromium):
 
-- **Kein Eingabekanal im WASM (`@casoon/a11y-wasm` 0.17.4, kein `with*` dafür):**
-  `color/link-indistinct` (12), `contrast/control-*` (7). Beide Regeln stehen im
-  Bericht als *gelaufen* mit null Befunden, obwohl der Collector ihnen nichts
-  liefert — das liest sich wie „bestanden" und widerspricht Regel 3. Gehört
-  nach barrierlab: ohne Eingabe `capability_missing`.
+- **Kein Eingabekanal im WASM, behoben im Bericht (`@casoon/a11y-wasm` 0.17.5):**
+  `color/link-indistinct` und `contrast/control-*` stehen ohne Messung als
+  *nicht gelaufen* (`capability_missing`), nicht mehr als gelaufen mit null
+  Befunden (barrierlab#291). Der Collector liefert ihnen weiter nichts.
 - **Collector-Fehler, behoben:** `-webkit-text-fill-color` wird gelesen; Text
   über einer absolut positionierten Fläche, die nicht sein Vorfahre ist
   (Overlay, Bild daneben), ist `UNTESTED` statt gegen die Seite gemessen
   (`opacity: 0` zählt nicht). Der Dunkelmodus war ein Läufer-Mangel — der
   Läufer scannt jetzt auch mit `prefers-color-scheme: dark`.
-- **Offen:** visuell versteckter Text (`.sr-only`, `p#sr-text`) wird auf
-  Kontrast geprüft; die Regel ignoriert Schriftgröße 0, ein Ausschluss bräuchte
-  ein Signal im WASM.
+- **Behoben:** visuell versteckter Text (`.sr-only`) bekommt keinen
+  Kontrastbefund: Der Collector setzt das Flag-Bit „optisch verborgen“
+  (`@casoon/a11y-wasm` 0.17.5, barrierlab#292).
 - **Verdikt eine Stufe darunter, in der Seite nicht besser entscheidbar:**
   `context/on-input` (Handler als `REVIEW` statt `FAIL`), `tables/header-missing`
   (fett gesetzte Kopfzeile), `contrast/text-undetermined` und

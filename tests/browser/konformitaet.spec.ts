@@ -3,10 +3,11 @@
  * Chrome und den AX-Baum prüft, laufen hier gegen den Layer in der Seite.
  *
  * Gleiche Crate-Version, anderes Ergebnis — das ist der Adapter-Fehler, den
- * kein Repository allein sieht. Das Korpus liegt in auditmysite
- * (`tests/fixtures/detection_corpus`, Regelkennungen aus `a11y-rules`); sein
- * Ort ist `LIVEAUDIT_CORPUS`, vorgegeben `../auditmysite/...`. Fehlt es, wird
- * übersprungen.
+ * kein Repository allein sieht. Das Korpus liegt in barrierlab (`corpus/`, neben
+ * `a11y-rules`), und zwar in der Revision, die `korpus-revision.txt` festhält. Sein
+ * Ort ist `LIVEAUDIT_CORPUS`, vorgegeben `../barrierlab/corpus`; steht der
+ * Checkout auf einer anderen Revision, scheitert der Lauf, außer `LIVEAUDIT_CORPUS`
+ * ist gesetzt. Fehlt das Korpus, wird übersprungen.
  *
  * Abweichungen sind nicht automatisch Fehler: In der Seite fehlt der native
  * AX-Baum, und manche Fälle brauchen eine Messung, die nur auf Wunsch läuft.
@@ -16,20 +17,37 @@
  *   UPDATE_BASELINE=1 pnpm exec playwright test --project=chromium konformitaet
  */
 
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
-const KORPUS = resolve(
-  process.env.LIVEAUDIT_CORPUS ?? "../auditmysite/tests/fixtures/detection_corpus",
-);
+const KORPUS = resolve(process.env.LIVEAUDIT_CORPUS ?? "../barrierlab/corpus");
 const BASELINE = join(import.meta.dirname, "konformitaet-baseline.json");
+const REVISION = readFileSync(join(import.meta.dirname, "korpus-revision.txt"), "utf8").trim();
+
+/** Was der Checkout meldet; `undefined`, wenn das Korpus nicht in einem Git-Checkout liegt. */
+function checkoutRevision(): string | undefined {
+  try {
+    return execFileSync("git", ["-C", KORPUS, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Was dieser Host im Korpus nicht bedient: Stylesheets kennt der Collector nicht.
+ * `tier:semantics`, `tier:rendering` und `probe:paste` laufen (die Sonde wird angefordert).
+ */
+const NICHT_BEDIENT = new Set(["tier:stylesheets"]);
 
 interface Erwartung {
   rule_id: string;
   selector?: string;
   verdict: "violation" | "pass" | "needs_review" | "absent" | "not_applicable" | "errored";
   occurrences?: number;
+  /** Was ein Host können muss; sonst überspringt er die Erwartung. */
+  requires?: string[];
 }
 
 const VIEWPORTS = [
@@ -126,9 +144,21 @@ test.describe("Konformitäts-Korpus", () => {
   test.skip(ALLE.length === 0, `kein Korpus unter ${KORPUS} (LIVEAUDIT_CORPUS)`);
   test.setTimeout(600_000);
 
+  test("das Korpus steht auf der festgehaltenen Revision", () => {
+    const ist = checkoutRevision();
+    test.skip(
+      process.env.LIVEAUDIT_CORPUS !== undefined || ist === undefined,
+      "eigener Ort oder kein Git-Checkout",
+    );
+    expect(ist, "`git -C ../barrierlab checkout` auf die Revision aus korpus-revision.txt").toBe(
+      REVISION,
+    );
+  });
+
   test("keine neue Abweichung gegenüber der Baseline", async ({ page }) => {
     const abweichungen: string[] = [];
     let geprueft = 0;
+    let uebersprungen = 0;
 
     for (const fall of ALLE) {
       // Frische Seite je Fall: Eine Fixture darf Prototypen überschreiben, und das
@@ -156,6 +186,10 @@ test.describe("Konformitäts-Korpus", () => {
       }
       fall.erwartungen.forEach((e, i) => {
         if (e.verdict === "errored") return;
+        if (e.requires?.some((r) => NICHT_BEDIENT.has(r))) {
+          uebersprungen += 1;
+          return;
+        }
         const z = laeufe.map((l) => l[i] as Zaehlung);
         const bekanntRegel = z.some((x) => x.bekannt);
         const nichtGelaufen = z.every((x) => x.nichtGelaufen !== undefined)
@@ -213,7 +247,7 @@ test.describe("Konformitäts-Korpus", () => {
     const neu = abweichungen.filter((a) => !bekannt.has(a));
     const behoben = [...bekannt].filter((b) => !abweichungen.includes(b));
     console.log(
-      `Korpus: ${ALLE.length} Fälle, ${geprueft} Erwartungen, ${abweichungen.length} Abweichungen (${neu.length} neu, ${behoben.length} behoben)`,
+      `Korpus: ${ALLE.length} Fälle, ${geprueft} Erwartungen, ${uebersprungen} übersprungen (requires), ${abweichungen.length} Abweichungen (${neu.length} neu, ${behoben.length} behoben)`,
     );
 
     if (process.env.UPDATE_BASELINE === "1") {
