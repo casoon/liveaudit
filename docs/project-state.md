@@ -358,7 +358,7 @@ Kommentare aus dem Stylesheet-String (Plugin in `scripts/bundle.js`), das hat di
 Verdichtung der Seitenleiste mehr als ausgeglichen.
 
 **Stand 17.11.2026 (später):** mit `@casoon/a11y-wasm` 0.17.0 und der Wiedergabe-Messung liegt das
-WASM bei 474,0 KB roh / **198,2 KB gzip** (99 % von 200 KB), `inspector.js` bei **25,0 KB gzip** (96 % von 26 KB).
+WASM bei 486,4 KB roh / **203,2 KB gzip** (97 % von 210 KB, `a11y-wasm` 0.17.5), `inspector.js` bei **25,0 KB gzip** (96 % von 26 KB).
 
 **Stand 17.11.2026:** mit `@casoon/a11y-wasm` 0.16.1 (`a11y-rules` 0.30.11) liegt das
 WASM bei 467,4 KB roh / **195,0 KB gzip**, `inspector.js` bei 21,6 KB gzip; die Grenze für das WASM steht
@@ -391,8 +391,8 @@ einfache Regeln, hier stecken der vollständige `a11y-rules`-Bestand und die
 Namensberechnung aus `accname` drin.
 
 **Das Budget wird im Build erzwungen** — `scripts/bundle.js` bricht ab bei mehr
-als 26 KB gzip für `inspector.js` oder 200 KB gzip für das WASM-Modul. Die
-WASM-Grenze wurde am 19.09.2026 von 80 auf 100 KB, am 09.11.2026 auf 180 KB, am 17.11.2026 auf 200 KB angehoben, die für das
+als 26 KB gzip für `inspector.js` oder 210 KB gzip für das WASM-Modul. Die
+WASM-Grenze wurde am 19.09.2026 von 80 auf 100 KB, am 09.11.2026 auf 180 KB, am 17.11.2026 auf 200 KB, am 02.12.2026 auf 210 KB angehoben, die für das
 JavaScript am 29.09.2026 von 20 auf 25 KB und am 01.12.2026 auf 26 KB; die Begründungen stehen in
 [decisions.md](decisions.md). `serde-wasm-bindgen` bleibt damit an der
 Grenze, und der Layer kommt mit, statt nachgeladen zu werden.

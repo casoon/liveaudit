@@ -12,6 +12,8 @@
   #hell { color: #d8c8bd; }
   #fuell { color: #111; -webkit-text-fill-color: #eee; }
   #glanz { color: #8a8a8a; }
+  .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; color: #bbb; }
+  #fast-unsichtbar { position: absolute; width: 1px; height: 1px; color: #bbb; }
 </style>
 </head>
 <body>
@@ -20,6 +22,9 @@
   <section><div class="unterlage"></div><p id="hell">Helle Schrift auf einer Unterlage daneben.</p></section>
   <section><p id="fuell">Füllfarbe überschreibt color.</p></section>
   <section><div class="glanz"></div><p id="glanz">Unsichtbare Fläche malt nichts.</p></section>
+  <p class="nur-vorlesen" id="vorlesen">Nur für Hilfstechnik.</p>
+  <p class="nur-vorlesen"><span id="vorlesen-kind">Kind im verborgenen Block.</span></p>
+  <p id="fast-unsichtbar">Winzig, aber nicht abgeschnitten.</p>
 </main>
 <script type="module">
   import { enable } from "../../../dist/inspector.js";

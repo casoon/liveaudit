@@ -217,7 +217,7 @@ when LiveAudit changes.
 ### Budget
 
 The build enforces a size budget and fails when it is exceeded: 26 KB gzip for
-`inspector.js`, 200 KB for the WebAssembly module. A budget that is only reported
+`inspector.js`, 210 KB for the WebAssembly module. A budget that is only reported
 is not a budget.
 
 ## The inspector layer

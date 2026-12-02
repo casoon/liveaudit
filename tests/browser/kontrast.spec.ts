@@ -137,4 +137,12 @@ test.describe("Flächen neben dem Text und Füllfarbe", () => {
     const befunde = await kontrastBefunde(page);
     expect(befunde.glanz).toBe("contrast/text-insufficient:fail");
   });
+
+  test("optisch verborgener Text (.sr-only) bekommt keinen Kontrastbefund", async ({ page }) => {
+    const befunde = await kontrastBefunde(page);
+    expect(befunde.vorlesen).toBeUndefined();
+    expect(befunde["vorlesen-kind"]).toBeUndefined();
+    // Ohne abgeschnittenen Inhalt ist es kein Muster für Hilfstechnik: es wird geprüft.
+    expect(befunde["fast-unsichtbar"]).toBe("contrast/text-insufficient:fail");
+  });
 });

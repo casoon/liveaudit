@@ -59,6 +59,9 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Fixed
 
+- **Collector:** with `@casoon/a11y-wasm` 0.17.5, visually hidden text (the `.sr-only` pattern) gets no contrast finding
+  (the collector sets the new flag bit), and `color/link-indistinct`, `contrast/control-*` and
+  `images/css-image-text-alternative` are listed as not run instead of run with zero findings.
 - **Collector:** a page that overrides the style API (`getComputedStyle` and the like) no longer aborts the scan. The
   document runs without the rendering pass, the rules that need it are reported as not run, and
   `DocumentScan.renderingError` names the reason.

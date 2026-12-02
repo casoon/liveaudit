@@ -91,7 +91,7 @@ await copyFile(wasm, join(dist, "a11y_wasm_bg.wasm"));
 const BUDGET_KB_GZIP = {
   "inspector.js": 26,
   "testmode.js": 3,
-  "a11y_wasm_bg.wasm": 200,
+  "a11y_wasm_bg.wasm": 210,
 };
 
 let ueberschritten = false;

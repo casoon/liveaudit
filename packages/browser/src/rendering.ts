@@ -30,10 +30,14 @@ export type PackedColor = number;
  */
 export const UNBESTIMMT: PackedColor = 0;
 
-/** Bit 0: `display: none`. Bit 1: `visibility: hidden`. Bit 2: Stil erfasst. */
+/**
+ * Bit 0: `display: none`. Bit 1: `visibility: hidden`. Bit 2: Stil erfasst.
+ * Bit 3: optisch verborgen (`.sr-only`-Muster), siehe `istOptischVerborgen`.
+ */
 export const FLAG_DISPLAY_NONE = 1;
 export const FLAG_VISIBILITY_HIDDEN = 2;
 export const FLAG_ERFASST = 4;
+export const FLAG_OPTISCH_VERBORGEN = 8;
 
 /** Bits der Layout-Spalte, passend zu `LAYOUT_*` in `@casoon/a11y-wasm`. */
 const LAYOUT_ERFASST = 1;
@@ -392,6 +396,7 @@ export function collectRendering(
   const endlos = endloseAnimationen(win.document);
   const leisten: Leiste[] = [];
   const unterlagen: Element[] = [];
+  const verborgen = new Set<Element>();
 
   for (const [id, el] of idToElement) {
     if (id >= nodes) continue;
@@ -401,6 +406,13 @@ export function collectRendering(
     if (stil.display === "none") f |= FLAG_DISPLAY_NONE;
     if (stil.visibility === "hidden" || stil.visibility === "collapse") {
       f |= FLAG_VISIBILITY_HIDDEN;
+    }
+    if (
+      (el.parentElement !== null && verborgen.has(el.parentElement)) ||
+      istOptischVerborgen(stil, el)
+    ) {
+      verborgen.add(el);
+      f |= FLAG_OPTISCH_VERBORGEN;
     }
     flags[id] = f;
 
@@ -456,6 +468,25 @@ export function collectRendering(
     minWidthPx,
     bounds,
   };
+}
+
+/**
+ * Das `.sr-only`-Muster: absolut positioniert, Kasten von höchstens 1 px mit
+ * abgeschnittenem Inhalt (`overflow: hidden`, `clip`, `clip-path`) oder weit
+ * außerhalb des Fensters. Der Text ist für Hilfstechnik da, nicht zum Lesen;
+ * Kontrast gilt dort nicht. Nur absolut Positioniertes wird gemessen, das hält
+ * `getBoundingClientRect` aus dem Normalfall heraus.
+ */
+function istOptischVerborgen(stil: CSSStyleDeclaration, el: Element): boolean {
+  if (stil.position !== "absolute" && stil.position !== "fixed") return false;
+  const r = el.getBoundingClientRect();
+  const winzig = r.width <= 1 && r.height <= 1;
+  const abgeschnitten =
+    stil.overflow === "hidden" ||
+    (stil.clip !== "auto" && stil.clip !== "") ||
+    (stil.clipPath !== "none" && stil.clipPath !== "");
+  if (winzig && abgeschnitten) return true;
+  return r.right < -1000 || r.bottom < -1000 || r.left > 100000 || r.top > 100000;
 }
 
 /**
