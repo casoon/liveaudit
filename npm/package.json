@@ -21,19 +21,23 @@
     ".": "./inspector.js",
     "./inspector.js": "./inspector.js",
     "./testmode.js": "./testmode.js",
+    "./visual.js": "./visual.js",
     "./a11y_wasm_bg.wasm": "./a11y_wasm_bg.wasm",
+    "./visual_wasm_bg.wasm": "./visual_wasm_bg.wasm",
     "./package.json": "./package.json"
   },
   "files": [
     "inspector.js",
     "inspector.js.map",
     "testmode.js",
+    "visual.js",
     "a11y_wasm_bg.wasm",
+    "visual_wasm_bg.wasm",
     "LICENSE",
     "README.md",
     "CHANGELOG.md"
   ],
   "scripts": {
-    "prepublishOnly": "cd .. && pnpm build && cp dist/inspector.js dist/inspector.js.map dist/testmode.js dist/a11y_wasm_bg.wasm LICENSE npm/"
+    "prepublishOnly": "cd .. && pnpm build && cp dist/inspector.js dist/inspector.js.map dist/testmode.js dist/visual.js dist/a11y_wasm_bg.wasm dist/visual_wasm_bg.wasm LICENSE npm/"
   }
 }

@@ -80,6 +80,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   lists: "Lists",
   svg: "SVG",
   tables: "Tables",
+  visual: "Visual",
   zoom: "Zoom",
 };
 

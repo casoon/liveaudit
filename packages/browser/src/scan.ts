@@ -15,6 +15,7 @@ import type { MediaSample } from "./media.ts";
 import { applyProbes, collectProbes, type ProbeName, type ProbeReport } from "./probes.ts";
 import { collectRendering, measureFocus } from "./rendering.ts";
 import type { Report } from "./report.ts";
+import type { VisualOptions } from "./visual.ts";
 
 /** Ein Bereich, über den der Scan bewusst keine Aussage trifft. */
 export interface UntestedScope {
@@ -53,6 +54,15 @@ export interface DocumentScan {
    * seitenabhängigen Regeln stehen als nicht gelaufen im Bericht, nie als bestanden.
    */
   renderingError?: string;
+  /**
+   * Die visuelle Prüfung (`visual`), nur am Hauptdokument. Ihre Befunde und
+   * Regelläufe stehen schon in `report`; hier steht, womit sie liefen.
+   * `withScreenshot: false` heißt: nur Geometrie, die Pixelregeln stehen als
+   * nicht gelaufen im Bericht.
+   */
+  visual?: { withScreenshot: boolean; screenshotError?: string; boxes: number };
+  /** Das Paket `@casoon/visual-wasm` ließ sich nicht laden oder lief in einen Fehler. */
+  visualError?: string;
 }
 
 export interface ScanResult {
@@ -111,6 +121,16 @@ export interface ScanOptions {
    * erhebt sie selbst. Ohne sie bleibt `media/audio-autoplay-measured` nicht gelaufen.
    */
   media?: ReadonlyMap<Element, MediaSample>;
+  /**
+   * Die visuelle Prüfung (`@casoon/visual-wasm`, Pixel- und Layoutregeln über
+   * dem Screenshot) für das Hauptdokument. Der Scan selbst ist synchron und
+   * ignoriert die Option; `scanDocument`/`show`/`watch` laden das Paket erst
+   * jetzt und hängen den Bericht an `documents[0].report`. Ohne Screenshot
+   * (`VisualOptions.screenshot`) läuft nur die Geometrie. Live-Neuscans
+   * wiederholen sie nicht — Befunde an geänderten Elementen entfallen dort.
+   * Frame-Inhalte sind nicht Teil davon.
+   */
+  visual?: boolean | VisualOptions;
 }
 
 export type { ProbeName, ProbeReport };

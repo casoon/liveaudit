@@ -11,12 +11,15 @@
     "./report": "./src/report.ts",
     "./scan": "./src/scan.ts",
     "./taborder": "./src/taborder.ts",
+    "./visual": "./src/visual.ts",
+    "./visual-entry": "./src/visual-entry.ts",
     "./weight": "./src/weight.ts"
   },
   "scripts": {
     "test": "node --test --experimental-strip-types test/*.test.ts"
   },
   "dependencies": {
-    "@casoon/a11y-wasm": "^0.17.5"
+    "@casoon/a11y-wasm": "^0.17.5",
+    "@casoon/visual-wasm": "link:../../../barrierlab/packages/visual-wasm"
   }
 }

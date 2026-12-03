@@ -38,6 +38,9 @@ importers:
       '@casoon/a11y-wasm':
         specifier: ^0.17.5
         version: 0.17.5
+      '@casoon/visual-wasm':
+        specifier: link:../../../barrierlab/packages/visual-wasm
+        version: link:../../../barrierlab/packages/visual-wasm
 
   packages/liveaudit:
     dependencies:

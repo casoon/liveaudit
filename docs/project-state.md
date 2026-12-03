@@ -460,6 +460,40 @@ Summe, Anteil anderer Herkünfte, dazu TTFB, DOMContentLoaded, Load, LCP und CLS
 Gemessen wird bei jedem neuen Ergebnis, im Live-Modus also mit jedem Nachscan —
 ein Bild, das beim Scrollen nachlädt, erscheint dann.
 
+## Visuelle Prüfung
+
+`scan`/`show`/`watch` mit `visual: true | { screenshot, locale }` lassen die Pixel- und
+Layoutregeln aus `@casoon/visual-wasm` (`visual/*`, barrierlab) laufen. Das Paket
+liegt in `dist/visual.js` plus `visual_wasm_bg.wasm` und wird erst beim ersten
+Aufruf geladen (`loadVisual` in `packages/liveaudit/src/index.ts`, wie
+`testmode.js`); `inspector.js` trägt nur den Lader, der Start von
+`@casoon/a11y-wasm` ist unverändert. Eigenes Budget in `scripts/bundle.js`.
+
+- **Spalten** (`packages/browser/src/visual.ts`, `collectVisual`): Elemente mit
+  eigenem Text, Bedienelemente und Bilder im sichtbaren Bereich, Boxen aus
+  `getBoundingClientRect` (Ursprung des Screenshots bei 0, 0), Flags nach der
+  Tabelle des Pakets. `essential` (0x100) leitet kein Host aus dem DOM ab und
+  wird nie gesetzt; „native Bedienung" (0x080) nur für `select` und die von
+  Browser gezeichneten `input`-Arten, solange `appearance` nicht `none` ist.
+  Die Elementkennung ist der Arena-Index, die Befunde lösen sich damit wie alle
+  anderen auf ihr Element auf.
+- **Screenshot liefert der Host.** Ein Script-Tag kann keinen aufnehmen. Eine
+  Erweiterung reicht `chrome.tabs.captureVisibleTab` (eine `data:`-URL) durch
+  `visual.screenshot`; RGBA, `Blob` und `ImageBitmap` gehen auch. Fehlt er oder
+  ist er nicht lesbar (verseuchtes Canvas), läuft `runAuditGeometry`: Die
+  Pixelregeln stehen als `capability_missing` unter „Regeln ohne Lauf", der Grund
+  in `DocumentScan.visual.screenshotError`. Lädt das Paket nicht,
+  steht der Grund in `DocumentScan.visualError`; der Regelbestand bleibt gültig.
+- **Grenzen:** nur das Hauptdokument (Frame-Inhalte brauchen einen Versatz),
+  nur der sichtbare Bereich, keine Wiederholung im Live-Modus. Die
+  Hintergrund-Kontrastregeln aus `rendering.ts` bleiben, wie sie sind:
+  `sampleBackdrops` liefert Luminanzen, die `@casoon/a11y-wasm` noch nicht
+  entgegennimmt, ersetzt also nichts davon. Overlay: LiveAudit hat den
+  Inspector-Layer mit eigenen Markern, `renderOverlayLayer` wird nicht benutzt.
+- **Abhängigkeit:** bis zur Veröffentlichung `link:` auf den barrierlab-Checkout
+  (`packages/browser/package.json`); danach `^0.1.0`.
+- Nachweis: `tests/browser/visuell.spec.ts` (Chromium, echter Screenshot).
+
 ## Live-Modus
 
 `LiveAudit.watch()` scannt, zeigt den Layer und hält ihn auf Stand, solange sich
