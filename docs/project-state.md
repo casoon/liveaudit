@@ -472,9 +472,14 @@ Aufruf geladen (`loadVisual` in `packages/liveaudit/src/index.ts`, wie
 - **Spalten** (`packages/browser/src/visual.ts`, `collectVisual`): Elemente mit
   eigenem Text, Bedienelemente und Bilder im sichtbaren Bereich, Boxen aus
   `getBoundingClientRect` (Ursprung des Screenshots bei 0, 0), Flags nach der
-  Tabelle des Pakets. `essential` (0x100) leitet kein Host aus dem DOM ab und
-  wird nie gesetzt; „native Bedienung" (0x080) nur für `select` und die von
-  Browser gezeichneten `input`-Arten, solange `appearance` nicht `none` ist.
+  Tabelle des Pakets (Text, bedienbar, Bild, fest/sticky, `overflow` clippt,
+  zweidimensional — Letzteres für Datentabellen: `<table>` ohne
+  `role=presentation|none` mit `th` oder `caption`).
+  **Paint-Reihenfolge:** für Text- und Bedienboxen, die nicht fest sind, liefert
+  `elementsFromPoint` an fünf Punkten (Mitte, Ecken eingerückt um
+  `min(2, w/4, h/4)`, auf den Viewport beschnitten) den obersten Knoten, abgebildet
+  auf die nächste Vorfahrbox (`topNodeCounts`, `topNodeIdx`). Damit läuft
+  `visual/fixed-obscures-content`; ohne Treffertest wäre sie `capability_missing`.
   Die Elementkennung ist der Arena-Index, die Befunde lösen sich damit wie alle
   anderen auf ihr Element auf.
 - **Screenshot liefert der Host.** Ein Script-Tag kann keinen aufnehmen. Eine

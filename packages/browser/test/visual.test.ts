@@ -27,7 +27,7 @@ describe("visuelle Prüfung", () => {
     basis.summary.rules_not_run = 2;
     const visuell = leer();
     visuell.findings.push({
-      rule_id: "visual/target-size-minimum",
+      rule_id: "visual/fixed-obscures-content",
       outcome: "fail",
       severity: "medium",
       message: "m",

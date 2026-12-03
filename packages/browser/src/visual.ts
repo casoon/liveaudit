@@ -55,10 +55,7 @@ const F_INTERACTIVE = 0x002;
 const F_IMAGE = 0x004;
 const F_FIXED = 0x008;
 const F_CLIPS = 0x010;
-const F_RUNNING_TEXT = 0x020;
-const F_INLINE = 0x040;
-const F_NATIVE = 0x080;
-// 0x100 (essential) kann kein Host aus dem DOM ableiten und wird nie gesetzt.
+const F_TWO_DIM = 0x020;
 
 const BILD_TAGS = new Set(["img", "svg", "canvas", "video", "picture"]);
 const INTERAKTIV_ROLLEN = new Set([
@@ -77,8 +74,6 @@ const INTERAKTIV_ROLLEN = new Set([
   "textbox",
   "combobox",
 ]);
-/** Eingabearten, die der Browser selbst zeichnet, solange `appearance` nicht abgeschaltet ist. */
-const NATIVE_INPUTS = new Set(["checkbox", "radio", "range", "file", "color"]);
 
 /** Die Spalten, die über die WASM-Grenze gehen. */
 export interface VisualColumns {
@@ -88,7 +83,18 @@ export interface VisualColumns {
   rectsXywh: Float32Array;
   flags: Uint16Array;
   textColors: Int32Array;
-  destinations: string[];
+  /** Je Box: Anzahl der Treffer in `topNodeIdx`, `-1` = kein Treffertest. Leer, wenn keine Daten. */
+  topNodeCounts: Int32Array;
+  /** Die obersten Knoten je Box (Indizes in `nodeIds`), in Boxreihenfolge aneinandergehängt. */
+  topNodeIdx: Int32Array;
+}
+
+/** Ob ein Element eine Datentabelle ist (zweidimensionaler Inhalt: darf in beide Richtungen scrollen). */
+function istDatentabelle(el: Element): boolean {
+  if (el.localName !== "table") return false;
+  const rolle = el.getAttribute("role")?.trim().toLowerCase() ?? "";
+  if (rolle === "presentation" || rolle === "none") return false;
+  return el.querySelector("th, caption") !== null;
 }
 
 /** Ob ein Element eigenen, sichtbaren Text trägt. */
@@ -115,7 +121,7 @@ export function collectVisual(idToElement: Map<number, Element>, win: Window): V
   const rects: number[] = [];
   const flags: number[] = [];
   const colors: number[] = [];
-  const destinations: string[] = [];
+  const boxEl: Element[] = [];
   const parentEl: (Element | null)[] = [];
   const indexOf = new Map<Element, number>();
 
@@ -145,30 +151,18 @@ export function collectVisual(idToElement: Map<number, Element>, win: Window): V
     if (/^(hidden|clip)$/.test(stil.overflowX) || /^(hidden|clip)$/.test(stil.overflowY)) {
       f |= F_CLIPS;
     }
-    if (stil.display === "inline") {
-      // Ein Verweis mitten im Satz ist von der Zielgröße ausgenommen (WCAG 2.5.8,
-      // „inline"); steht er für sich, ist das nicht entschieden und wird zur Prüfung.
-      const eltern = el.parentElement;
-      f |= eltern !== null && hatEigenenText(eltern) ? F_RUNNING_TEXT : F_INLINE;
-    }
-    if (interaktiv && !bild) {
-      const nativ =
-        ln === "select" ||
-        (ln === "input" && NATIVE_INPUTS.has(el.getAttribute("type")?.toLowerCase() ?? ""));
-      // Nur, solange der Autor das Aussehen nicht ersetzt hat.
-      if (nativ && stil.appearance !== "none") f |= F_NATIVE;
-    }
+    if (istDatentabelle(el)) f |= F_TWO_DIM;
 
     // Halbdurchsichtiger oder nicht lesbarer Text: unbekannt, nie geraten.
     const farbe = parseColor(stil.webkitTextFillColor || stil.color);
     colors.push(farbe !== 0 && (farbe & 0xff) === 0xff ? (farbe >>> 8) & 0xffffff : -1);
 
     indexOf.set(el, nodeIds.length);
+    boxEl.push(el);
     nodeIds.push(String(id));
     parentEl.push(flatParent(el));
     rects.push(r.x, r.y, r.width, r.height);
     flags.push(f);
-    destinations.push(ln === "a" ? (el.getAttribute("href") ?? "") : "");
   }
 
   // Der nächste Vorfahre, der selbst eine Box hat — die Regeln fragen nach
@@ -188,13 +182,56 @@ export function collectVisual(idToElement: Map<number, Element>, win: Window): V
     parentIdx[i] = p;
   }
 
+  // Paint-Reihenfolge für `visual/fixed-obscures-content`: Wer liegt an fünf
+  // Punkten jeder Text-/Bedienbox obenauf? Feste Boxen und Boxen anderer Art
+  // bekommen keinen Treffertest (-1).
+  const counts = new Int32Array(nodeIds.length).fill(-1);
+  const hits: number[] = [];
+  for (let i = 0; i < nodeIds.length; i++) {
+    const f = flags[i] ?? 0;
+    if ((f & F_FIXED) !== 0 || (f & (F_TEXT | F_INTERACTIVE)) === 0) continue;
+    const el = boxEl[i] as Element;
+    const x0 = Math.max(rects[4 * i] as number, 0);
+    const y0 = Math.max(rects[4 * i + 1] as number, 0);
+    const x1 = Math.min((rects[4 * i] as number) + (rects[4 * i + 2] as number), vw);
+    const y1 = Math.min((rects[4 * i + 1] as number) + (rects[4 * i + 3] as number), vh);
+    const w = x1 - x0;
+    const h = y1 - y0;
+    if (!(w > 0 && h > 0)) continue;
+    const root = el.getRootNode() as Document | ShadowRoot;
+    if (typeof root.elementsFromPoint !== "function") continue;
+    const inset = Math.min(2, w / 4, h / 4);
+    const punkte: [number, number][] = [
+      [x0 + w / 2, y0 + h / 2],
+      [x0 + inset, y0 + inset],
+      [x1 - inset, y0 + inset],
+      [x0 + inset, y1 - inset],
+      [x1 - inset, y1 - inset],
+    ];
+    const gefunden = new Set<number>();
+    for (const [x, y] of punkte) {
+      let cur: Element | null = root.elementsFromPoint(x, y)[0] ?? null;
+      while (cur !== null) {
+        const k = indexOf.get(cur);
+        if (k !== undefined) {
+          gefunden.add(k);
+          break;
+        }
+        cur = flatParent(cur);
+      }
+    }
+    counts[i] = gefunden.size;
+    hits.push(...gefunden);
+  }
+
   return {
     nodeIds,
     parentIdx,
     rectsXywh: Float32Array.from(rects),
     flags: Uint16Array.from(flags),
     textColors: Int32Array.from(colors),
-    destinations,
+    topNodeCounts: counts,
+    topNodeIdx: Int32Array.from(hits),
   };
 }
 
@@ -255,7 +292,8 @@ export async function runVisual(
     cols.rectsXywh,
     cols.flags,
     cols.textColors,
-    cols.destinations,
+    cols.topNodeCounts,
+    cols.topNodeIdx,
     options.locale,
   ] as const;
 

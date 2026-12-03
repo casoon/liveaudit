@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 import { oeffne } from "./helpers";
 
 interface Lauf {
-  findings: { rule_id: string; outcome: string }[];
+  findings: { rule_id: string; outcome: string; node_id?: string }[];
   notRun: { rule_id: string; not_run?: string; reason?: string }[];
   ran: string[];
   visual?: { withScreenshot: boolean; screenshotError?: string; boxes: number };
@@ -70,8 +70,13 @@ test("ohne Screenshot läuft nur die Geometrie, die Pixelregeln sind nicht gelau
   expect(fehlend.every((r) => r.reason === "no screenshot supplied")).toBe(true);
   expect(lauf.ran).not.toContain("visual/blank-viewport");
   expect(lauf.ran.length).toBeGreaterThan(0); // Geometrie lief
-  // Die kleinen Ziele sind ein Befund der Geometrie.
-  expect(lauf.findings.length).toBeGreaterThan(0);
+  // Die Paint-Reihenfolge ist da: die Regel läuft, sie ist nicht `capability_missing`.
+  expect(lauf.ran).toContain("visual/fixed-obscures-content");
+  expect(lauf.notRun.map((r) => r.rule_id)).not.toContain("visual/fixed-obscures-content");
+  // Die feste Kopfzeile verdeckt den ersten Verweis: ein Befund zur Prüfung.
+  expect(lauf.findings).toContainEqual(
+    expect.objectContaining({ rule_id: "visual/fixed-obscures-content", outcome: "review" }),
+  );
   expect(lauf.htmlRuleRuns).toBeGreaterThan(0); // der Regelbestand ist unberührt
 });
 
