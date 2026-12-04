@@ -14,18 +14,17 @@ Das Script lädt die WASM-Analyse-Engine selbst nach und zeigt Befunde direkt au
 der untersuchten Seite an (Inspector-Layer), statt einen externen Report zu
 erzeugen — das ist der Unterschied zu Lighthouse/klassischen Scan-Reports.
 
-## Status (01.12.2026)
+## Status (04.12.2026)
 
-Seit der letzten Veröffentlichung (0.2.0, 30.09.2026) ist der Test-Modus
-hinzugekommen, dazu Korrekturen am Kontrast-Collector und am Scan
-(siehe `CHANGELOG.md`, `[Unreleased]`); der Stand darunter beschreibt die
-Veröffentlichung.
+Zuletzt veröffentlicht: 0.4.0 (04.12.2026) mit Test-Modus, Tab-Reihenfolge,
+visueller Prüfung (`@casoon/visual-wasm`) und `@casoon/a11y-wasm` 0.17.5
+(`npm/CHANGELOG.md`); der Stand darunter beschreibt die Veröffentlichung.
 
 **LiveAudit ist veröffentlicht.** Das Repository liegt öffentlich unter
 [github.com/casoon/liveaudit](https://github.com/casoon/liveaudit) unter MIT, die
 Projektseite läuft auf <https://casoon.github.io/liveaudit/>. Seit 29.09.2026
 steht es als [`@casoon/liveaudit`](https://www.npmjs.com/package/@casoon/liveaudit)
-0.1.0 auf npm, seit 30.09.2026 in 0.2.0 mit `a11y-rules` 0.13.0 (im Repository inzwischen `a11y-rules` 0.28.3) — die gebauten
+0.1.0 auf npm, seit 30.09.2026 in 0.2.0, zuletzt 0.4.0 mit `a11y-rules` 0.31.4 — die gebauten
 Dateien aus `npm/`, zum Selbsthosten.
 
 **LiveAudit ist lauffähig und auslieferbar.** Alle fünf Schritte aus
@@ -56,7 +55,7 @@ wer sich darauf verlässt, bekommt einen `ReferenceError` statt einer Erklärung
 |---|---|
 | Konzept und Architekturentscheidungen | fertig, siehe [decisions.md](decisions.md) |
 | Performance-Messung | fertig, siehe [../spike/ERGEBNIS.md](../spike/ERGEBNIS.md) |
-| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.17.0, `a11y-rules` 0.30.11): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
+| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.17.5, `a11y-rules` 0.31.4): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
 | Schritt 1 — Monorepo-Grundgerüst | **fertig** |
 | Schritt 2 — `packages/browser` (DOM Collector) | **fertig** |
 | Schritt 3 — WASM-Schicht (Rule Engine angebunden) | **fertig**, seit 23.09.2026 als `@casoon/a11y-wasm` ausgelagert |
