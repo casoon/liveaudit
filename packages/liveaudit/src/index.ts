@@ -18,6 +18,8 @@ import initCore from "@casoon/a11y-wasm";
 import { type LiveHandle, type LiveOptions, watch as watchLive } from "@liveaudit/browser/live";
 import { measureMedia } from "@liveaudit/browser/media";
 import { type ScanOptions, type ScanResult, scan } from "@liveaudit/browser/scan";
+import type { VisualOptions } from "@liveaudit/browser/visual";
+import type { VisualEntry } from "@liveaudit/browser/visual-entry";
 import {
   configureLive,
   type DockSide,
@@ -34,7 +36,12 @@ import { forget, isEnabled, remember } from "./gate.ts";
 // gehören nicht zur geprüften Seite — beim Seitengewicht zählen sie nicht mit.
 // Nur gemerkt, nicht angewendet: Das ändert nichts an der Seite, auch ohne
 // Freischaltung nicht.
-setOwnResources([import.meta.url, new URL("a11y_wasm_bg.wasm", import.meta.url).href]);
+setOwnResources([
+  import.meta.url,
+  new URL("a11y_wasm_bg.wasm", import.meta.url).href,
+  new URL("visual.js", import.meta.url).href,
+  new URL("visual_wasm_bg.wasm", import.meta.url).href,
+]);
 
 export type { ArenaColumns, Collected, FrameRef } from "@liveaudit/browser/collect";
 export { collect, countNodes, HOST_TAG_NAME } from "@liveaudit/browser/collect";
@@ -48,6 +55,11 @@ export type {
   ScanResult,
   UntestedScope,
 } from "@liveaudit/browser/scan";
+export type {
+  ScreenshotSource,
+  VisualOptions,
+  VisualScreenshot,
+} from "@liveaudit/browser/visual";
 export type { DockSide } from "@liveaudit/ui";
 
 /** Was `show()` über den Scan hinaus steuert. */
@@ -112,6 +124,48 @@ export function init(): Promise<unknown> {
   return ready;
 }
 
+let visualReady: Promise<VisualEntry> | null = null;
+
+/**
+ * Lädt `visual.js` (und damit `@casoon/visual-wasm`) erst jetzt, beim ersten
+ * Aufruf mit `visual` — wie `testmode.js`. Der Start von `@casoon/a11y-wasm`
+ * und das Gewicht von `inspector.js` bleiben davon unberührt.
+ */
+function loadVisual(): Promise<VisualEntry> {
+  visualReady ??= (
+    import(/* @vite-ignore */ new URL("visual.js", import.meta.url).href) as Promise<{
+      default: VisualEntry;
+    }>
+  ).then(async ({ default: entry }) => {
+    await entry.init();
+    return entry;
+  });
+  visualReady.catch(() => {
+    visualReady = null; // Ein Fehlschlag darf den nächsten Versuch nicht blockieren.
+  });
+  return visualReady;
+}
+
+/** Hängt die visuelle Prüfung an den Bericht des Hauptdokuments. */
+async function addVisual(result: ScanResult, options: true | VisualOptions): Promise<void> {
+  const main = result.documents[0];
+  const win = main?.idToElement.get(0)?.ownerDocument.defaultView;
+  if (main === undefined || !win) return;
+  try {
+    const entry = await loadVisual();
+    const run = await entry.run(main.idToElement, win, options === true ? {} : options);
+    main.report = entry.mergeReports(main.report, run.report);
+    main.visual = {
+      withScreenshot: run.withScreenshot,
+      screenshotError: run.screenshotError,
+      boxes: run.boxes,
+    };
+  } catch (fehler) {
+    // Die Regelprüfung bleibt gültig; die visuelle ist nicht gelaufen und sagt es.
+    main.visualError = String((fehler as Error)?.message ?? fehler).slice(0, 200);
+  }
+}
+
 /** Initialisiert das Modul, falls nötig, und scannt das Dokument. */
 export async function scanDocument(root?: Element, options?: ScanOptions): Promise<ScanResult> {
   await init();
@@ -122,7 +176,9 @@ export async function scanDocument(root?: Element, options?: ScanOptions): Promi
   if (optionen.rendering === true && optionen.probes?.includes("media") && !optionen.media) {
     optionen = { ...optionen, media: await measureMedia(wurzel) };
   }
-  return scan(wurzel, optionen);
+  const result = scan(wurzel, optionen);
+  if (optionen.visual) await addVisual(result, optionen.visual);
+  return result;
 }
 
 /**

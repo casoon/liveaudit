@@ -38,6 +38,9 @@ importers:
       '@casoon/a11y-wasm':
         specifier: ^0.17.5
         version: 0.17.5
+      '@casoon/visual-wasm':
+        specifier: ^0.1.0
+        version: 0.1.0
 
   packages/liveaudit:
     dependencies:
@@ -355,6 +358,10 @@ packages:
     resolution: {integrity: sha512-r3H3bjqqvIVmcBxICcmdCuZgZ8Ak/N7solZXB67nIqX07f/KycWZWjX3BwG0kz2R8/jGzPlegyBYdX4gg2L9pg==}
     peerDependencies:
       astro: ^7.3.2
+
+  '@casoon/visual-wasm@0.1.0':
+    resolution: {integrity: sha512-FdtJcCajFuWFaluSfyiJshCLfo+6clQ0EUrtRqkhL7I1/J4ZiUe0+Yx+baW+JVMEDgVu5gFw/QxbjRdITItk+g==}
+    engines: {node: '>=22.12.0'}
 
   '@clack/core@1.5.1':
     resolution: {integrity: sha512-iHTrHA8MtVuLl2TfZySmcKv1qO2PoyC9Z7pfSDozEuV5vtY3/wcOPKJXlqJ5Oq2Cx5DDGQGAMVx6HZfRRoVEbQ==}
@@ -2387,6 +2394,8 @@ snapshots:
       - '@astrojs/markdown-remark'
       - '@astrojs/markdown-satteri'
       - '@types/node'
+
+  '@casoon/visual-wasm@0.1.0': {}
 
   '@clack/core@1.5.1':
     dependencies:

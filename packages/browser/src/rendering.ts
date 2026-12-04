@@ -477,7 +477,7 @@ export function collectRendering(
  * Kontrast gilt dort nicht. Nur absolut Positioniertes wird gemessen, das hält
  * `getBoundingClientRect` aus dem Normalfall heraus.
  */
-function istOptischVerborgen(stil: CSSStyleDeclaration, el: Element): boolean {
+export function istOptischVerborgen(stil: CSSStyleDeclaration, el: Element): boolean {
   if (stil.position !== "absolute" && stil.position !== "fixed") return false;
   const r = el.getBoundingClientRect();
   const winzig = r.width <= 1 && r.height <= 1;

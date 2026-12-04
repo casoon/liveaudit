@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual check</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; padding: 16px; font: 16px/1.6 system-ui, sans-serif; background: #fff; }
+      /* Zwei kleine, aneinanderstoßende Bedienelemente: zu klein für 2.5.8. */
+      .klein { display: inline-block; width: 12px; height: 12px; margin-right: 2px; background: #06c; }
+      .blass { color: #bbb; }
+      /* Eine feste Kopfzeile, die den ersten Verweis verdeckt. */
+      .kopf { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #eee; }
+    </style>
+  </head>
+  <body>
+    <header class="kopf">Header</header>
+    <a id="verdeckt" href="/c">Covered link</a>
+    <h1>Visual check</h1>
+    <p class="blass">Pale text on white.</p>
+    <a class="klein" href="/a" aria-label="First"></a><a class="klein" href="/b" aria-label="Second"></a>
+    <script type="module">
+      import { enable } from "../../../dist/inspector.js";
+
+      enable();
+    </script>
+  </body>
+</html>

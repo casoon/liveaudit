@@ -78,6 +78,28 @@ await build({
   legalComments: "none",
 });
 
+// Die visuelle Prüfung ist ebenfalls ein eigener Einstieg, geladen erst beim ersten
+// Aufruf mit `visual` (`loadVisual` in packages/liveaudit/src/index.ts). Der Glue von
+// @casoon/visual-wasm löst sein Modul über `new URL("visual_wasm_bg.wasm", import.meta.url)`
+// auf — es liegt neben visual.js.
+//
+// TODO: Das Paket hängt bis zur Veröffentlichung als `link:` auf den Checkout von
+// barrierlab (packages/browser/package.json). Nach dem Release auf `^0.1.0` umstellen.
+await build({
+  entryPoints: [join(root, "packages", "browser", "src", "visual-entry.ts")],
+  outfile: join(dist, "visual.js"),
+  bundle: true,
+  format: "esm",
+  target: "es2023",
+  platform: "browser",
+  minify: true,
+  legalComments: "none",
+});
+const visualWasm = createRequire(join(root, "packages", "browser", "package.json")).resolve(
+  "@casoon/visual-wasm/visual_wasm_bg.wasm",
+);
+await copyFile(visualWasm, join(dist, "visual_wasm_bg.wasm"));
+
 // Der Glue löst das Modul über `new URL("a11y_wasm_bg.wasm", import.meta.url)`
 // auf, deshalb muss die Datei neben inspector.js genau so heißen.
 await copyFile(wasm, join(dist, "a11y_wasm_bg.wasm"));
@@ -92,6 +114,9 @@ const BUDGET_KB_GZIP = {
   "inspector.js": 26,
   "testmode.js": 3,
   "a11y_wasm_bg.wasm": 210,
+  // Die visuelle Prüfung lädt nur auf Anforderung; eigenes Budget, nicht Teil des Starts.
+  "visual.js": 6,
+  "visual_wasm_bg.wasm": 110,
 };
 
 let ueberschritten = false;
