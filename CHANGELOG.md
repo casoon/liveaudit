@@ -17,7 +17,7 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
   unreadable one (tainted canvas), only the geometry rules run and the pixel rules are listed under "Rules that
   did not run" (`capability_missing`), never as passed. Frame contents and live rescans are not covered.
   The collector supplies the paint order (`elementsFromPoint`) for `visual/fixed-obscures-content` and marks data
-  tables as two-dimensional. Until the package is on npm it is a `link:` dependency on the barrierlab checkout.
+  tables as two-dimensional.
 - **Test mode:** *Text spacing* (WCAG 1.4.12 values), *No CSS* and *Focus walk* (real focus along the computed Tab
   order, step by step, flags stops where focus does not land) and *Form errors* (triggers validation without
   sending; per invalid field: message, whether `aria-describedby` links it, `aria-invalid`) switches in the sidebar. Loaded on first use

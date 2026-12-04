@@ -495,8 +495,7 @@ Aufruf geladen (`loadVisual` in `packages/liveaudit/src/index.ts`, wie
   `sampleBackdrops` liefert Luminanzen, die `@casoon/a11y-wasm` noch nicht
   entgegennimmt, ersetzt also nichts davon. Overlay: LiveAudit hat den
   Inspector-Layer mit eigenen Markern, `renderOverlayLayer` wird nicht benutzt.
-- **Abhängigkeit:** bis zur Veröffentlichung `link:` auf den barrierlab-Checkout
-  (`packages/browser/package.json`); danach `^0.1.0`.
+- **Abhängigkeit:** `@casoon/visual-wasm` `^0.1.0` von npm.
 - Nachweis: `tests/browser/visuell.spec.ts` (Chromium, echter Screenshot).
 
 ## Live-Modus

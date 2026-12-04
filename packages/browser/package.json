@@ -20,6 +20,6 @@
   },
   "dependencies": {
     "@casoon/a11y-wasm": "^0.17.5",
-    "@casoon/visual-wasm": "link:../../../barrierlab/packages/visual-wasm"
+    "@casoon/visual-wasm": "^0.1.0"
   }
 }
