@@ -6,6 +6,27 @@ minor version.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+**Bundled rules:** `@casoon/a11y-wasm` 0.17.5 (was 0.17.0), built on `a11y-rules` 0.31.4; changed findings, so a minor version.
+New files in the package: `testmode.js`, `visual.js` and `visual_wasm_bg.wasm`, each loaded on first use, copied next to `inspector.js`.
+
+### Added
+
+- **Visual check:** `visual: true | { screenshot, locale }` in `scan`/`show`/`watch` runs the pixel and layout rules of `@casoon/visual-wasm` 0.1.0 (`visual/*`) on the visible area, merged into the report of the main document and loaded on first use from `visual.js`. The host supplies the screenshot (RGBA, `Blob`, `ImageBitmap` or a `data:` URL); without a readable one only the geometry rules run and the pixel rules are listed under "Rules that did not run", never as passed. Frame contents and live rescans are not covered.
+- **Test mode:** sidebar switches *Text spacing* (WCAG 1.4.12 values), *No CSS*, *Focus walk* (real focus along the computed Tab order; flags stops where it does not land) and *Form errors* (validation without sending, per invalid field whether `aria-describedby` links the message). Loaded on first use from `testmode.js`, undone on `hide()`.
+- **UI:** a "Tab order" switch numbers the elements the Tab key reaches, computed from the DOM; nothing is focused. Frame contents and radio groups are not folded in.
+
+### Changed
+
+- **UI:** the sidebar is denser: finding groups collapse, a text field filters by rule ID and message, and the four state counters are the state filters (toggle buttons with `aria-pressed`). A sidebar control keeps keyboard focus when the panel redraws.
+- **Rules:** a heuristic without layout columns is recorded as not run instead of an `UNTESTED` finding on the root; `color/link-indistinct`, `contrast/control-*` and `images/css-image-text-alternative` are listed as not run instead of run with zero findings.
+
+### Fixed
+
+- **Contrast:** visually hidden text (the `.sr-only` pattern) gets no contrast finding; `-webkit-text-fill-color` is honoured; text above an absolutely positioned surface that is not its ancestor is reported `UNTESTED` instead of being measured against the page background; surfaces at `opacity: 0` do not count.
+- **Scan:** a page that overrides the style API (`getComputedStyle` and the like) no longer aborts the scan. The document runs without the rendering pass, the rules that need it are reported as not run, and `DocumentScan.renderingError` names the reason.
+
 ## [0.3.0] - 2026-11-25
 
 **Bundled rules:** `@casoon/a11y-wasm` 0.17.0 (was 0.3.0); changed findings, so a minor version.

@@ -75,7 +75,7 @@ forced colors, browser zoom and viewport width cannot be set from inside a page,
 |---|---|
 | Concept and architecture decisions | done — [docs/decisions.md](docs/decisions.md) |
 | Performance measurement | done — [spike/ERGEBNIS.md](spike/ERGEBNIS.md) |
-| Shared core in [barrierlab](https://github.com/casoon/barrierlab) | **published**, `a11y-*` on crates.io, `a11y-rules` 0.30.11 bundled |
+| Shared core in [barrierlab](https://github.com/casoon/barrierlab) | **published**, `a11y-*` on crates.io, `a11y-rules` 0.31.4 bundled |
 | WASM shell | **done**, extracted to [`@casoon/a11y-wasm`](https://www.npmjs.com/package/@casoon/a11y-wasm) in [barrierlab](https://github.com/casoon/barrierlab) |
 | `packages/browser` — DOM collector | **done** — shadow DOM, frames, identity maps |
 | `packages/ui` — inspector layer | **done** — frames, markers, dockable sidebar |
@@ -156,7 +156,7 @@ Measured on 2026-09-18 across five real documents from 1,244 to 723,613 nodes
 - DOM traversal in JavaScript before it: **79 ms** — about 90% of total time, and
   the actual bottleneck
 - WASM size in that spike: **22 KB gzipped** for its own arena plus 20 simple
-  rules. The shipped module is larger — 198.2 KB gzipped — because it carries the
+  rules. The shipped module is larger — 203.2 KB gzipped — because it carries the
   full `a11y-rules` set (169 rule IDs) and the name computation from `accname`. Performance is
   therefore neither an argument for nor against WASM; the reason is rule reuse
   across three surfaces.
@@ -217,7 +217,7 @@ when LiveAudit changes.
 ### Budget
 
 The build enforces a size budget and fails when it is exceeded: 26 KB gzip for
-`inspector.js`, 210 KB for the WebAssembly module. A budget that is only reported
+`inspector.js`, 210 KB for the WebAssembly module, plus one each for `testmode.js`, `visual.js` and the visual module. A budget that is only reported
 is not a budget.
 
 ## The inspector layer

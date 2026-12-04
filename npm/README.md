@@ -11,8 +11,10 @@ modified.
 
 | File | |
 |---|---|
-| `inspector.js` | the collector, the API and the inspector layer — 19 KB gzipped |
-| `a11y_wasm_bg.wasm` | the rule engine — 81 KB gzipped, loaded from the directory `inspector.js` lives in |
+| `inspector.js` | the collector, the API and the inspector layer — 26 KB gzipped |
+| `a11y_wasm_bg.wasm` | the rule engine — 203 KB gzipped, loaded from the directory `inspector.js` lives in |
+| `testmode.js` | the test-mode switches — 2 KB gzipped, loaded on first use |
+| `visual.js`, `visual_wasm_bg.wasm` | the visual check — 5 KB and 100 KB gzipped, loaded on first use |
 | `inspector.js.map` | source map |
 
 The rules come from [`a11y-rules`](https://crates.io/crates/a11y-rules) in
@@ -25,13 +27,13 @@ release; a change to it that changes findings is at least a minor version.
 
 There is no CDN, on purpose: a centrally hosted script would make someone
 else's domain a permanent dependency of every page that embeds it. Install the
-package and copy the two files into your public directory as part of your
+package and copy the files into your public directory as part of your
 build, side by side:
 
 ```bash
 npm install @casoon/liveaudit
 mkdir -p public/vendor/liveaudit
-cp node_modules/@casoon/liveaudit/inspector.js node_modules/@casoon/liveaudit/a11y_wasm_bg.wasm public/vendor/liveaudit/
+cp node_modules/@casoon/liveaudit/*.js node_modules/@casoon/liveaudit/*.wasm public/vendor/liveaudit/
 ```
 
 ```html
@@ -75,7 +77,10 @@ every control once and restores focus after;
 `probes: ["paste", "focus", "spacing", "media"]` (with `rendering`) runs the measurements for
 `auth/paste-blocked`, `focus/obscured`, `text-spacing/clipped` and `media/audio-autoplay-measured`, each restoring what it touched
 (the media probe changes nothing and waits a few seconds for autoplay media to start); `dock("left")` moves
-the sidebar. Full reference: <https://casoon.github.io/liveaudit/docs/getting-started/api/>
+the sidebar;
+`visual: true` (or `{ screenshot }` with an RGBA image, `Blob`, `ImageBitmap` or `data:` URL from the host) adds the pixel and
+layout rules of `@casoon/visual-wasm`; without a readable screenshot only the geometry rules run and the pixel rules are
+listed as not run. Full reference: <https://casoon.github.io/liveaudit/docs/getting-started/api/>
 
 ## What the sidebar shows
 
