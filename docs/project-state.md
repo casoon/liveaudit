@@ -14,17 +14,18 @@ Das Script lädt die WASM-Analyse-Engine selbst nach und zeigt Befunde direkt au
 der untersuchten Seite an (Inspector-Layer), statt einen externen Report zu
 erzeugen — das ist der Unterschied zu Lighthouse/klassischen Scan-Reports.
 
-## Status (04.12.2026)
+## Status (07.12.2026)
 
-Zuletzt veröffentlicht: 0.4.0 (04.12.2026) mit Test-Modus, Tab-Reihenfolge,
-visueller Prüfung (`@casoon/visual-wasm`) und `@casoon/a11y-wasm` 0.17.5
+Zuletzt veröffentlicht: 0.4.1 (07.12.2026) mit `@casoon/a11y-wasm` 0.18.0
+(versionierte Layout-Spalte); davor 0.4.0 (04.12.2026) mit Test-Modus,
+Tab-Reihenfolge und visueller Prüfung (`@casoon/visual-wasm`)
 (`npm/CHANGELOG.md`); der Stand darunter beschreibt die Veröffentlichung.
 
 **LiveAudit ist veröffentlicht.** Das Repository liegt öffentlich unter
 [github.com/casoon/liveaudit](https://github.com/casoon/liveaudit) unter MIT, die
 Projektseite läuft auf <https://casoon.github.io/liveaudit/>. Seit 29.09.2026
 steht es als [`@casoon/liveaudit`](https://www.npmjs.com/package/@casoon/liveaudit)
-0.1.0 auf npm, seit 30.09.2026 in 0.2.0, zuletzt 0.4.0 mit `a11y-rules` 0.31.4 — die gebauten
+0.1.0 auf npm, seit 30.09.2026 in 0.2.0, zuletzt 0.4.1 mit `a11y-rules` 0.31.6 — die gebauten
 Dateien aus `npm/`, zum Selbsthosten.
 
 **LiveAudit ist lauffähig und auslieferbar.** Alle fünf Schritte aus
@@ -55,7 +56,7 @@ wer sich darauf verlässt, bekommt einen `ReferenceError` statt einer Erklärung
 |---|---|
 | Konzept und Architekturentscheidungen | fertig, siehe [decisions.md](decisions.md) |
 | Performance-Messung | fertig, siehe [../spike/ERGEBNIS.md](../spike/ERGEBNIS.md) |
-| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.17.5, `a11y-rules` 0.31.4): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
+| Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.18.0, `a11y-rules` 0.31.6): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
 | Schritt 1 — Monorepo-Grundgerüst | **fertig** |
 | Schritt 2 — `packages/browser` (DOM Collector) | **fertig** |
 | Schritt 3 — WASM-Schicht (Rule Engine angebunden) | **fertig**, seit 23.09.2026 als `@casoon/a11y-wasm` ausgelagert |
@@ -349,6 +350,8 @@ rund 1,4 KB die Messung selbst, der Rest Tabelle, CSS und Hinweise. Die Grenze
 wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
 Zeichenkette nicht minifiziert wird.
+
+**Stand 07.12.2026:** `@casoon/a11y-wasm` 0.18.0: WASM 486,5 KB roh / **203,3 KB gzip** (97 % von 210 KB), `inspector.js` **25,5 KB gzip** (98 % von 26 KB), `visual_wasm_bg.wasm` 100,2 KB gzip (91 % von 110 KB).
 
 **Stand 01.12.2026:** `inspector.js` **25,0 KB gzip** (96 % von 26 KB; Grenze am 01.12.2026 von 25 auf 26 KB angehoben), `testmode.js` 2,0 KB gzip (eigenes Budget 3 KB, am 01.12.2026 von 2 auf 3 KB angehoben), nach dem Formulartest.
 

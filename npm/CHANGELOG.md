@@ -6,6 +6,14 @@ minor version.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-07
+
+**Bundled rules:** `@casoon/a11y-wasm` 0.18.0 (was 0.17.5), built on `a11y-rules` 0.31.6; no changed findings, so a patch version.
+
+### Changed
+
+- **Rules:** the layout column handed to the rule engine carries a format version (`@casoon/a11y-wasm` 0.18.0). A version mismatch is reported as not run, never as passed. The WebAssembly module is 203.3 KB gzipped.
+
 ## [0.4.0] - 2026-12-04
 
 **Bundled rules:** `@casoon/a11y-wasm` 0.17.5 (was 0.17.0), built on `a11y-rules` 0.31.4; changed findings, so a minor version.
