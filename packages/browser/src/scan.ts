@@ -13,7 +13,7 @@ import { Scan } from "@casoon/a11y-wasm";
 import { collect, type FrameRef } from "./collect.ts";
 import type { MediaSample } from "./media.ts";
 import { applyProbes, collectProbes, type ProbeName, type ProbeReport } from "./probes.ts";
-import { collectRendering, measureFocus } from "./rendering.ts";
+import { collectRendering, LAYOUT_VERSION, measureFocus } from "./rendering.ts";
 import type { Report } from "./report.ts";
 import type { VisualOptions } from "./visual.ts";
 
@@ -195,7 +195,7 @@ export function scan(
             const gemessen = collectProbes(collected, r, view, options.probes ?? [], options.media);
             // Erst nach allen Messungen übergeben: Ein Abbruch lässt die Arena unberührt.
             arena.withRendering(r.color, r.background, r.fontSizePx, r.fontWeight, r.flags);
-            arena.withLayout(r.layoutFlags, r.order, r.minWidthPx, r.bounds);
+            arena.withLayout(LAYOUT_VERSION, r.layoutFlags, r.order, r.minWidthPx, r.bounds);
             applyProbes(arena, gemessen.columns);
             probes = gemessen.report;
           } catch (fehler) {
