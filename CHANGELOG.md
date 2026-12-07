@@ -41,6 +41,9 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Changed
 
+- **Rules:** `@casoon/a11y-wasm` 0.18.0 (`a11y-rules` 0.31.6) replaces 0.17.5. The layout column now carries a
+  format version: the collector fills a `Uint16Array` and passes `LAYOUT_VERSION` (1) to `withLayout`; a
+  mismatch is reported as not run, never as passed. The module is 203.3 KB gzip.
 - **UI:** the sidebar is denser. Finding groups collapse (all open at first, state kept only in memory),
   a text field filters by rule ID and message (markers keep their numbers), and the four state counters
   are the state filters — toggle buttons with `aria-pressed` and a visible explanation — instead of

@@ -39,6 +39,12 @@ export const FLAG_VISIBILITY_HIDDEN = 2;
 export const FLAG_ERFASST = 4;
 export const FLAG_OPTISCH_VERBORGEN = 8;
 
+/**
+ * Formatversion der Layout-Spalte für `withLayout` (`@casoon/a11y-wasm` ab 0.18).
+ * Version 1 nutzt die Bits 0 bis 7; 8 bis 15 sind reserviert.
+ */
+export const LAYOUT_VERSION = 1;
+
 /** Bits der Layout-Spalte, passend zu `LAYOUT_*` in `@casoon/a11y-wasm`. */
 const LAYOUT_ERFASST = 1;
 const LAYOUT_UMGEKEHRT = 2;
@@ -57,7 +63,7 @@ export interface RenderingColumns {
   fontWeight: Uint16Array;
   flags: Uint8Array;
   /** Layout für die heuristischen Regeln, Bits `LAYOUT_*`. */
-  layoutFlags: Uint8Array;
+  layoutFlags: Uint16Array;
   order: Int32Array;
   minWidthPx: Float32Array;
   /** Vier Werte je Knoten (x, y, Breite, Höhe); Breite `NaN` = nicht erhoben. */
@@ -353,7 +359,7 @@ interface Leiste {
  * Bedienelement ganz unter ihnen. Eine klebende Leiste zählt an der Stelle, an
  * der sie klebt (`top`), nicht an der, an der sie gerade steht.
  */
-function markiereLeisten(leisten: Leiste[], flags: Uint8Array, win: Window): void {
+function markiereLeisten(leisten: Leiste[], flags: Uint16Array, win: Window): void {
   if (leisten.length === 0) return;
   const kante =
     Number.parseFloat(win.getComputedStyle(win.document.documentElement).scrollPaddingTop) || 0;
@@ -386,7 +392,7 @@ export function collectRendering(
   const fontWeight = new Uint16Array(nodes);
   const flags = new Uint8Array(nodes);
 
-  const layoutFlags = new Uint8Array(nodes);
+  const layoutFlags = new Uint16Array(nodes);
   const order = new Int32Array(nodes);
   const minWidthPx = new Float32Array(nodes);
   const bounds = new Float32Array(nodes * 4).fill(Number.NaN);
