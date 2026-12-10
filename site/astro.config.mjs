@@ -11,6 +11,7 @@ export default defineConfig({
       // package.json carries no real release; the header shows none.
       version: false,
       name: "LiveAudit",
+      casoon: { path: "/barrierefreiheit/", label: "Barrierefreiheit" },
       description:
         "An embedded accessibility inspector: findings on the affected element, on the page as it actually runs.",
       tagline: "Accessibility inspector on the live page",
