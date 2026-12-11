@@ -1,7 +1,7 @@
 /**
  * Kontrast an Shadow-Grenzen.
  *
- * Die Hintergrundsuche in `packages/browser/src/rendering.ts` steigt über die
+ * Die Hintergrundsuche in `rendering.ts` in `@casoon/a11y-browser` steigt über die
  * Vorfahren auf. An einer Shadow-Grenze endet `parentElement` — und am Slot
  * zeigt es in den Licht-DOM, während gezeichnet wird, wo der Slot steht. Beides
  * ist nur im echten Browser zu belegen: jsdom rechnet keine Stile aus.

@@ -1,7 +1,7 @@
 /**
  * Das Anzeigemodell des Inspector-Layers.
  *
- * Hier wird der Bericht aus `@liveaudit/browser` in die Reihenfolge und
+ * Hier wird der Bericht aus `@casoon/a11y-browser` in die Reihenfolge und
  * Gruppierung gebracht, die Marker und Seitenleiste brauchen — mehr nicht.
  * Insbesondere wird hier **nichts verrechnet**: `outcome` und `severity`
  * bleiben zwei getrennte Achsen, und `untested` ist eine eigene Kategorie, kein
@@ -9,11 +9,11 @@
  * Score").
  *
  * Die Zuordnung Befund → Element läuft ausschließlich über `elementOf()` aus
- * `@liveaudit/browser`. Ein eigener Rückbezug wäre eine zweite Wahrheit.
+ * `@casoon/a11y-browser`. Ein eigener Rückbezug wäre eine zweite Wahrheit.
  */
 
-import type { Finding, Outcome, Severity } from "@liveaudit/browser/report";
-import { type DocumentScan, elementOf, type ScanResult } from "@liveaudit/browser/scan";
+import type { Finding, Outcome, Severity } from "@casoon/a11y-browser/report";
+import { type DocumentScan, elementOf, type ScanResult } from "@casoon/a11y-browser/scan";
 
 /** Ein Befund mit allem, was der Layer zum Anzeigen braucht. */
 export interface Item {

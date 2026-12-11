@@ -4,9 +4,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": [
-    "packages/browser/src/**/*.ts",
-    "packages/ui/src/**/*.ts",
-    "packages/liveaudit/src/**/*.ts"
-  ]
+  "include": ["packages/ui/src/**/*.ts", "packages/liveaudit/src/**/*.ts"]
 }

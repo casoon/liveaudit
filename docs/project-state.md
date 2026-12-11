@@ -58,7 +58,7 @@ wer sich darauf verlässt, bekommt einen `ReferenceError` statt einer Erklärung
 | Performance-Messung | fertig, siehe [../spike/ERGEBNIS.md](../spike/ERGEBNIS.md) |
 | Gemeinsamer Kern in barrierlab | **veröffentlicht**, vier `a11y-*`-Crates auf crates.io (hier gebündelt: `@casoon/a11y-wasm` 0.18.0, `a11y-rules` 0.31.6): Geltungsbereich je Regel, Checkliste `manual/*`, heuristische Tier-3-Regeln |
 | Schritt 1 — Monorepo-Grundgerüst | **fertig** |
-| Schritt 2 — `packages/browser` (DOM Collector) | **fertig** |
+| Schritt 2 — DOM Collector | **fertig**, seit der Auslagerung als `@casoon/a11y-browser` aus barrierlab |
 | Schritt 3 — WASM-Schicht (Rule Engine angebunden) | **fertig**, seit 23.09.2026 als `@casoon/a11y-wasm` ausgelagert |
 | Schritt 4 — `packages/ui` (Inspector-Layer) | **fertig** |
 | Schritt 5 — Auslieferungsmodell | **fertig** |
@@ -88,7 +88,8 @@ während `ui` seinerseits auf `browser` aufbaut.
   `a11y_dom::Semantics` über `accname`. Einstieg ist
   `a11y_rules::run_with_semantics`; der `accname::IdIndex` entsteht **einmal je
   Scan** in `SemanticArena`, nicht je Knoten.
-- **`packages/browser`** portiert `spike/harness/collect2.js` nach TypeScript und
+- **`@casoon/a11y-browser`** (npm, Quelle `packages/a11y-browser` in barrierlab) setzt
+  `spike/harness/collect2.js` in TypeScript um und
   ergänzt die drei in [decisions.md](decisions.md) entschiedenen Punkte: offene
   Shadow Roots als flacher Baum, iframes als eigene Scans, Ausschluss des Hosts
   `<liveaudit-inspector>`.
@@ -128,7 +129,7 @@ während `ui` seinerseits auf `browser` aufbaut.
   **Tab-Reihenfolge als Ansicht** (27.11.2026): Ein Schalter in der Kopfzeile
   nummeriert die per Tab erreichbaren Elemente auf der Seite (`.tabno`, obere
   rechte Ecke; Marker sitzen links). Die Reihenfolge rechnet
-  `packages/browser/src/taborder.ts` aus dem DOM — positives `tabindex` aufsteigend,
+  `@casoon/a11y-browser/taborder` aus dem DOM — positives `tabindex` aufsteigend,
   dann Baumreihenfolge — **ohne Fokus zu bewegen**, anders als die Fokus-Messung.
   Gegen echte Tab-Drücke geprüft (`taborder.spec.ts`, Chromium; WebKit tabt
   standardmäßig nur zu Formularfeldern und ist ausgenommen). Grenzen: Rahmeninhalt
@@ -263,7 +264,7 @@ Drei Befunde:
 `a11y-rules` 0.7.0 bringt `contrast/text-insufficient` (WCAG 1.4.3) und
 `contrast/text-undetermined`. LiveAudit bedient sie über:
 
-- **`packages/browser/src/rendering.ts`** — ein **eigener Durchgang** nach dem
+- **`rendering.ts` in `@casoon/a11y-browser`** — ein **eigener Durchgang** nach dem
   Collector. Getrennt, weil er nach der Messung oben das 1,9- bis 4,6-fache
   kostet und nicht zu jedem Scan gehört. Er löst den **effektiven** Hintergrund
   über die Vorfahren auf, mit der Merkliste, ohne die Tier 3 nicht tragbar wäre.
@@ -441,7 +442,7 @@ Zeit an. `scanEvidence()` in `packages/ui/src/model.ts`.
 
 ## Seitengewicht
 
-`packages/browser/src/weight.ts` liest die Messwerte des Browsers (Resource und
+`@casoon/a11y-browser/weight` liest die Messwerte des Browsers (Resource und
 Navigation Timing) und zeigt sie als aufklappbaren Abschnitt am Ende der Leiste:
 Anfragen und Größe je Art — HTML, CSS, JavaScript/WASM, Bilder, Fonts, Audio/Video,
 Sonstiges —, Inline-CSS und -JS (als Teil des HTML, nicht doppelt gezählt),
@@ -471,7 +472,7 @@ Aufruf geladen (`loadVisual` in `packages/liveaudit/src/index.ts`, wie
 `testmode.js`); `inspector.js` trägt nur den Lader, der Start von
 `@casoon/a11y-wasm` ist unverändert. Eigenes Budget in `scripts/bundle.js`.
 
-- **Spalten** (`packages/browser/src/visual.ts`, `collectVisual`): Elemente mit
+- **Spalten** (`@casoon/a11y-browser/visual`, `collectVisual`): Elemente mit
   eigenem Text, Bedienelemente und Bilder im sichtbaren Bereich, Boxen aus
   `getBoundingClientRect` (Ursprung des Screenshots bei 0, 0), Flags nach der
   Tabelle des Pakets (Text, bedienbar, Bild, fest/sticky, `overflow` clippt,

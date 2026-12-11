@@ -24,7 +24,7 @@ Tier 4 und steht im Bauplan unter „Danach".
 
 - Genau **ein** Host `<liveaudit-inspector>`, letztes Kind von `<body>`, eigener
   Shadow Root. Der Collector schließt genau diesen Tagnamen vom Scan aus
-  (`HOST_TAG_NAME` in `@liveaudit/browser`).
+  (`HOST_TAG_NAME` in `@casoon/a11y-browser`).
 - Der Host ist `position: fixed` und `pointer-events: none`, beides inline und
   mit `!important` — eine Seitenregel auf den Tagnamen schlüge `:host` in der
   Spezifität. Nur Marker, Popover und Panel setzen `pointer-events: auto`.

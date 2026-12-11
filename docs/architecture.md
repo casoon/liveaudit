@@ -13,7 +13,7 @@ die Schicht, die den Browser versteht — WASM selbst hat keinen Browser-Zugriff
 flowchart TB
   Site["Beliebige Webseite\n(WordPress · Astro · React · Vue · PHP · HTML)"]
   Entry["packages/liveaudit (TypeScript)\nFreischaltung · öffentliche API"]
-  Adapter["packages/browser (TypeScript)\nDOM · Shadow DOM · Frames\nTier-3-Stile · MutationObserver"]
+  Adapter["@casoon/a11y-browser (TypeScript)\nDOM · Shadow DOM · Frames\nTier-3-Stile · MutationObserver"]
   Core["@casoon/a11y-wasm (Rust → WASM, externes Paket)\na11y-dom · a11y-rules · accname · a11y-report"]
   UI["packages/ui (TypeScript + CSS)\nInspector-Layer · Rahmen · Marker · Seitenleiste"]
 
@@ -121,13 +121,13 @@ berechnet deshalb das `accname`-Crate über der Arena.
 Ein Vollscan mit `getComputedStyle()` je Knoten ist auf großen Seiten zu teuer.
 Die Analyse läuft deshalb gestaffelt, und jede Stufe hat ihren eigenen Ort:
 
-1. **Struktur** — `packages/browser/src/collect.ts` läuft einmal über den
+1. **Struktur** — `collect.ts` in `@casoon/a11y-browser` läuft einmal über den
    gesamten Baum und füllt die Arena: Tags, Attribute, Text, Hierarchie. Das ist
    der gemessene Engpass, nicht die WASM-Grenze.
 2. **Semantik** — Rolle und Accessible Name berechnet `accname` **in Rust über
    der Arena**, nicht JavaScript über dem DOM. Der `accname::IdIndex` entsteht
    einmal je Scan; je Knoten gebaut würde die Namensauflösung quadratisch.
-3. **Rendering** — `packages/browser/src/rendering.ts`, nur auf Anforderung über
+3. **Rendering** — `rendering.ts` in `@casoon/a11y-browser`, nur auf Anforderung über
    `scan(root, { rendering: true })`. Erfasst Farbe, Schriftgröße und -gewicht
    sowie den effektiven Hintergrund, letzteren über eine Merkliste je
    Vorfahrenkette: ohne sie läuft die Traversierung über dieselben Vorfahren
@@ -151,7 +151,7 @@ let report = a11y_rules::run_full(&RenderArena::new(&arena, spalten));
 Ein Finding trägt `rule_id` (etwa `images/alt-missing`), `outcome`, `severity`,
 `message`, WCAG-Bezug und `location.node` — den Arena-Index als Text. Der
 vollständige Vertrag steht als TypeScript-Typ in
-`packages/browser/src/report.ts` und ist über alle drei Oberflächen derselbe;
+`report.ts` in `@casoon/a11y-browser` und ist über alle drei Oberflächen derselbe;
 die Feldnamen sind die des Rust-Modells und werden nicht umbenannt.
 
 Die Texte eines Findings sind englisch. `a11y-rules` kann sie auch auf Deutsch
@@ -232,7 +232,7 @@ gefunden" von „nicht gelaufen" zu unterscheiden ist.
 
 Am Ende der Leiste steht aufklappbar das Seitengewicht. Es kommt nicht aus
 `a11y-rules`, sondern aus den Messwerten des Browsers:
-`packages/browser/src/weight.ts` liest Resource und Navigation Timing sowie
+`weight.ts` in `@casoon/a11y-browser` liest Resource und Navigation Timing sowie
 die gepufferten LCP- und Layout-Shift-Einträge. Gemessen wird in `show()` des
 Layers, also bei jedem neuen Ergebnis. Das Einstiegspaket meldet die eigenen
 Dateien (`import.meta.url` und das WASM-Modul daneben) an, damit sie nicht

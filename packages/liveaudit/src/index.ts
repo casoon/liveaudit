@@ -14,12 +14,12 @@
  * ersten `init()`, der Inspector-Layer erscheint erst bei `show()`.
  */
 
+import { type LiveHandle, type LiveOptions, watch as watchLive } from "@casoon/a11y-browser/live";
+import { measureMedia } from "@casoon/a11y-browser/media";
+import { type ScanOptions, type ScanResult, scan } from "@casoon/a11y-browser/scan";
+import type { VisualOptions } from "@casoon/a11y-browser/visual";
+import type { VisualEntry } from "@casoon/a11y-browser/visual-entry";
 import initCore from "@casoon/a11y-wasm";
-import { type LiveHandle, type LiveOptions, watch as watchLive } from "@liveaudit/browser/live";
-import { measureMedia } from "@liveaudit/browser/media";
-import { type ScanOptions, type ScanResult, scan } from "@liveaudit/browser/scan";
-import type { VisualOptions } from "@liveaudit/browser/visual";
-import type { VisualEntry } from "@liveaudit/browser/visual-entry";
 import {
   configureLive,
   type DockSide,
@@ -43,10 +43,10 @@ setOwnResources([
   new URL("visual_wasm_bg.wasm", import.meta.url).href,
 ]);
 
-export type { ArenaColumns, Collected, FrameRef } from "@liveaudit/browser/collect";
-export { collect, countNodes, HOST_TAG_NAME } from "@liveaudit/browser/collect";
-export type { MediaSample } from "@liveaudit/browser/media";
-export * from "@liveaudit/browser/report";
+export type { ArenaColumns, Collected, FrameRef } from "@casoon/a11y-browser/collect";
+export { collect, countNodes, HOST_TAG_NAME } from "@casoon/a11y-browser/collect";
+export type { MediaSample } from "@casoon/a11y-browser/media";
+export * from "@casoon/a11y-browser/report";
 export type {
   DocumentScan,
   ProbeName,
@@ -54,12 +54,12 @@ export type {
   ScanOptions,
   ScanResult,
   UntestedScope,
-} from "@liveaudit/browser/scan";
+} from "@casoon/a11y-browser/scan";
 export type {
   ScreenshotSource,
   VisualOptions,
   VisualScreenshot,
-} from "@liveaudit/browser/visual";
+} from "@casoon/a11y-browser/visual";
 export type { DockSide } from "@liveaudit/ui";
 
 /** Was `show()` über den Scan hinaus steuert. */
@@ -70,7 +70,7 @@ export interface ShowOptions extends ScanOptions {
 
 /** Was `watch()` über `show()` hinaus steuert. */
 export interface WatchOptions extends ShowOptions, LiveOptions {}
-export { elementOf, scan } from "@liveaudit/browser/scan";
+export { elementOf, scan } from "@casoon/a11y-browser/scan";
 export { FLAG, forget, isEnabled, remember } from "./gate.ts";
 
 let ready: Promise<unknown> | null = null;
@@ -212,7 +212,7 @@ export function dock(side: DockSide): void {
  * Beobachtet wird entprellt, und neu gescannt wird nur der geänderte Teilbaum —
  * der Collector ist der gemessene Engpass, ein Vollscan je Mutation wäre
  * spürbar. Regeln, die dem Dokument als Ganzes gelten, bleiben dabei auf dem
- * Stand des letzten vollständigen Scans; siehe `@liveaudit/browser/live`.
+ * Stand des letzten vollständigen Scans; siehe `@casoon/a11y-browser/live`.
  */
 export async function watch(root?: Element, options?: WatchOptions): Promise<ScanResult> {
   const result = await show(root, options);

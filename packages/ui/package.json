@@ -10,6 +10,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@liveaudit/browser": "workspace:*"
+    "@casoon/a11y-browser": "^0.1.0"
   }
 }

@@ -33,32 +33,26 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/browser:
+  packages/liveaudit:
     dependencies:
+      '@casoon/a11y-browser':
+        specifier: ^0.1.0
+        version: 0.1.0(@casoon/visual-wasm@0.1.0)
       '@casoon/a11y-wasm':
         specifier: ^0.18.0
         version: 0.18.0
       '@casoon/visual-wasm':
         specifier: ^0.1.0
         version: 0.1.0
-
-  packages/liveaudit:
-    dependencies:
-      '@casoon/a11y-wasm':
-        specifier: ^0.18.0
-        version: 0.18.0
-      '@liveaudit/browser':
-        specifier: workspace:*
-        version: link:../browser
       '@liveaudit/ui':
         specifier: workspace:*
         version: link:../ui
 
   packages/ui:
     dependencies:
-      '@liveaudit/browser':
-        specifier: workspace:*
-        version: link:../browser
+      '@casoon/a11y-browser':
+        specifier: ^0.1.0
+        version: 0.1.0(@casoon/visual-wasm@0.1.0)
 
   site:
     dependencies:
@@ -349,6 +343,15 @@ packages:
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
+
+  '@casoon/a11y-browser@0.1.0':
+    resolution: {integrity: sha512-FeEHipAcvx1z0zec3xwxUiLnaWSeyhxvW+QOkgcWn42HWEX1RBkSi1Ebr1o8ZnX3oZXar9yDUDBVe9Yd76ZKpA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@casoon/visual-wasm': ^0.1.0
+    peerDependenciesMeta:
+      '@casoon/visual-wasm':
+        optional: true
 
   '@casoon/a11y-wasm@0.18.0':
     resolution: {integrity: sha512-yrl7yZdhghTVj2AdZvY5wRK4bxhIUoOc+t0oiM9uR4aE5l80VbCx2CNva7f6/eLLQsLvWRjeJlHgODbgOvQfEA==}
@@ -2382,6 +2385,12 @@ snapshots:
   '@capsizecss/unpack@4.0.1':
     dependencies:
       fontkitten: 1.0.3
+
+  '@casoon/a11y-browser@0.1.0(@casoon/visual-wasm@0.1.0)':
+    dependencies:
+      '@casoon/a11y-wasm': 0.18.0
+    optionalDependencies:
+      '@casoon/visual-wasm': 0.1.0
 
   '@casoon/a11y-wasm@0.18.0': {}
 

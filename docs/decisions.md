@@ -11,7 +11,7 @@ Tab-Reihenfolge, Kontrastmodus, Live-DOM-Änderungen, manuelle Checks oder
 CI-Prüfungen passen später ohne Namenskonflikt dazu.
 
 *Konsequenz:*
-- npm-Namespace: `@liveaudit/core` (Rust/WASM), `@liveaudit/browser` (DOM Adapter),
+- npm-Namespace: `@liveaudit/core` (Rust/WASM), `@casoon/a11y-browser` (DOM Adapter),
   `@liveaudit/ui` (Inspector-Layer), später `@liveaudit/cli`.
 - Öffentliche API als globales Objekt: `LiveAudit.init()`, `LiveAudit.scan()`,
   `LiveAudit.show()`, `LiveAudit.hide()`.
@@ -439,6 +439,6 @@ statt über eine Referenz auf die eigene Instanz ist absichtlich: Er greift auch
 dann, wenn ein Host aus einem früheren Lauf noch im Dokument hängt, und er
 funktioniert, bevor `packages/ui` überhaupt existiert.
 
-*Konsequenz:* Der Tagname ist in `@liveaudit/browser` als `HOST_TAG_NAME`
+*Konsequenz:* Der Tagname ist in `@casoon/a11y-browser` als `HOST_TAG_NAME`
 exportiert und für `packages/ui` verbindlich — genau **ein** Host, genau dieser
 Name.
