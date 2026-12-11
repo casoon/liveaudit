@@ -9,8 +9,9 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@casoon/a11y-browser": "^0.1.0",
     "@casoon/a11y-wasm": "^0.18.0",
-    "@liveaudit/browser": "workspace:*",
+    "@casoon/visual-wasm": "^0.1.0",
     "@liveaudit/ui": "workspace:*"
   },
   "scripts": {

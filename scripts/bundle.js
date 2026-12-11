@@ -1,5 +1,5 @@
 /**
- * Bündelt `@liveaudit/browser` zu `dist/inspector.js` und legt
+ * Bündelt `@casoon/a11y-browser` zu `dist/inspector.js` und legt
  * `dist/a11y_wasm_bg.wasm` daneben.
  *
  * Der Glue-Code von wasm-bindgen löst das Modul über
@@ -23,7 +23,7 @@ const dist = join(root, "dist");
 // Repository baut kein Rust mehr. Aufgelöst über den Export des Pakets, nicht
 // über einen Pfad in node_modules — unter pnpm liegt es nicht im Wurzelbaum,
 // sondern beim Paket, das es deklariert.
-const wasm = createRequire(join(root, "packages", "browser", "package.json")).resolve(
+const wasm = createRequire(join(root, "packages", "liveaudit", "package.json")).resolve(
   "@casoon/a11y-wasm/a11y_wasm_bg.wasm",
 );
 
@@ -82,11 +82,12 @@ await build({
 // Aufruf mit `visual` (`loadVisual` in packages/liveaudit/src/index.ts). Der Glue von
 // @casoon/visual-wasm löst sein Modul über `new URL("visual_wasm_bg.wasm", import.meta.url)`
 // auf — es liegt neben visual.js.
-//
-// TODO: Das Paket hängt bis zur Veröffentlichung als `link:` auf den Checkout von
-// barrierlab (packages/browser/package.json). Nach dem Release auf `^0.1.0` umstellen.
 await build({
-  entryPoints: [join(root, "packages", "browser", "src", "visual-entry.ts")],
+  stdin: {
+    contents: 'export { default } from "@casoon/a11y-browser/visual-entry";',
+    resolveDir: join(root, "packages", "liveaudit"),
+    loader: "js",
+  },
   outfile: join(dist, "visual.js"),
   bundle: true,
   format: "esm",
@@ -95,7 +96,7 @@ await build({
   minify: true,
   legalComments: "none",
 });
-const visualWasm = createRequire(join(root, "packages", "browser", "package.json")).resolve(
+const visualWasm = createRequire(join(root, "packages", "liveaudit", "package.json")).resolve(
   "@casoon/visual-wasm/visual_wasm_bg.wasm",
 );
 await copyFile(visualWasm, join(dist, "visual_wasm_bg.wasm"));

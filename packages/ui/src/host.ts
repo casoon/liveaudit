@@ -13,8 +13,8 @@
  * Marker, Popover und Panel setzen `pointer-events: auto`.
  */
 
-import { HOST_TAG_NAME } from "@liveaudit/browser/collect";
-import type { DocumentScan, ScanResult } from "@liveaudit/browser/scan";
+import { HOST_TAG_NAME } from "@casoon/a11y-browser/collect";
+import type { DocumentScan, ScanResult } from "@casoon/a11y-browser/scan";
 
 /**
  * Die Eigenschaften, die der Host führen muss, damit die Zusicherung hält.

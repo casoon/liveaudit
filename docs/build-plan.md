@@ -20,7 +20,7 @@ es gebaut wurde, in [decisions.md](decisions.md). Sie gelten für jede Erweiteru
 weiter: ein Host im Shadow Root, keine Mutation im geprüften Teilbaum, Zustand
 und Schweregrad getrennt, `UNTESTED` sichtbar statt weggefiltert.
 
-`spike/` enthält die lauffähige Vorstufe, aus der `packages/browser` entstanden
+`spike/` enthält die lauffähige Vorstufe, aus der der Collector `@casoon/a11y-browser` entstanden
 ist. Der Spike wird nicht weiterentwickelt; er bleibt als Beleg der Messung
 stehen.
 
@@ -88,7 +88,7 @@ dasselbe, das auditmysite mit `[budgets]` kennt.
 **Vorbedingung:** Die Kategorien und Grenzwerte (`max_js_kb`, `max_css_kb`,
 `max_total_kb`, `max_third_party_kb`, `max_request_count`, LCP, CLS) liegen an
 gemeinsamer Stelle in barrierlab, vermutlich in `web-checks`. LiveAudit misst
-weiter selbst (`packages/browser/src/weight.ts`); geteilt wird, was gemessen
+weiter selbst (`@casoon/a11y-browser/weight`); geteilt wird, was gemessen
 und wogegen verglichen wird.
 
 **Abnahme:** Dieselbe Seite überschreitet in LiveAudit und auditmysite dieselben

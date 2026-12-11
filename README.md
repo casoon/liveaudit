@@ -77,7 +77,7 @@ forced colors, browser zoom and viewport width cannot be set from inside a page,
 | Performance measurement | done — [spike/ERGEBNIS.md](spike/ERGEBNIS.md) |
 | Shared core in [barrierlab](https://github.com/casoon/barrierlab) | **published**, `a11y-*` on crates.io, `a11y-rules` 0.31.6 bundled |
 | WASM shell | **done**, extracted to [`@casoon/a11y-wasm`](https://www.npmjs.com/package/@casoon/a11y-wasm) in [barrierlab](https://github.com/casoon/barrierlab) |
-| `packages/browser` — DOM collector | **done** — shadow DOM, frames, identity maps |
+| DOM collector — [`@casoon/a11y-browser`](https://www.npmjs.com/package/@casoon/a11y-browser) from [barrierlab](https://github.com/casoon/barrierlab) | **done** — shadow DOM, frames, identity maps |
 | `packages/ui` — inspector layer | **done** — frames, markers, dockable sidebar |
 | `packages/liveaudit` — public API | **done** — `init`/`scan`/`show`/`dock`/`hide` |
 | Delivery model — CSP, gating, bundle budget | **done** — see below |

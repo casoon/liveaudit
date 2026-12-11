@@ -41,6 +41,9 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Changed
 
+- **Collector:** the DOM collector, scan, report, tab order, weight, media and visual entry now come from the
+  published `@casoon/a11y-browser` package ([barrierlab](https://github.com/casoon/barrierlab)) instead of
+  `packages/browser`, which is removed. Behaviour and the `HOST_TAG_NAME` host are unchanged; bundle size is the same.
 - **Rules:** `@casoon/a11y-wasm` 0.18.0 (`a11y-rules` 0.31.6) replaces 0.17.5. The layout column now carries a
   format version: the collector fills a `Uint16Array` and passes `LAYOUT_VERSION` (1) to `withLayout`; a
   mismatch is reported as not run, never as passed. The module is 203.3 KB gzip.

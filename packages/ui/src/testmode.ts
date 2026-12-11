@@ -21,7 +21,7 @@
  * diese Einstellungen tut.
  */
 
-import { tabOrder } from "@liveaudit/browser/taborder";
+import { tabOrder } from "@casoon/a11y-browser/taborder";
 
 /** WCAG 1.4.12: Zeilenhöhe 1,5, Absatzabstand 2, Zeichen 0,12, Wort 0,16 (je em). */
 const TEXTABSTAND = `

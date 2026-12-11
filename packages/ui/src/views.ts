@@ -10,13 +10,13 @@
  * eines Badges wiederholt nur, was als Text darin steht.
  */
 
-import type { Outcome } from "@liveaudit/browser/report";
+import type { Outcome } from "@casoon/a11y-browser/report";
 import {
   type PageWeight,
   WEIGHT_CATEGORIES,
   type WeightBucket,
   type WeightCategory,
-} from "@liveaudit/browser/weight";
+} from "@casoon/a11y-browser/weight";
 import { DOCK_SIDES, type DockSide, dockLabel } from "./dock.ts";
 import {
   categoryLabel,

@@ -23,10 +23,10 @@
  * im eigenen Layer. Gelesen wird der geprüfte Teilbaum, geschrieben nie.
  */
 
-import type { Outcome } from "@liveaudit/browser/report";
-import type { DocumentScan, ScanResult } from "@liveaudit/browser/scan";
-import { tabOrder } from "@liveaudit/browser/taborder";
-import { measureWeight, type PageWeight } from "@liveaudit/browser/weight";
+import type { Outcome } from "@casoon/a11y-browser/report";
+import type { DocumentScan, ScanResult } from "@casoon/a11y-browser/scan";
+import { tabOrder } from "@casoon/a11y-browser/taborder";
+import { measureWeight, type PageWeight } from "@casoon/a11y-browser/weight";
 import {
   clampSize,
   type DockSide,
@@ -817,5 +817,5 @@ export function isVisible(): boolean {
   return layer.isVisible();
 }
 
-export { HOST_TAG_NAME } from "@liveaudit/browser/collect";
+export { HOST_TAG_NAME } from "@casoon/a11y-browser/collect";
 export { DOCK_SIDES, type DockSide } from "./dock.ts";
