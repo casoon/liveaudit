@@ -25,7 +25,6 @@
 
 import type { Outcome } from "@casoon/a11y-browser/report";
 import type { DocumentScan, ScanResult } from "@casoon/a11y-browser/scan";
-import { tabOrder } from "@casoon/a11y-browser/taborder";
 import { measureWeight, type PageWeight } from "@casoon/a11y-browser/weight";
 import {
   clampSize,
@@ -55,6 +54,7 @@ import {
   untestedScopes,
 } from "./model.ts";
 import { STYLES } from "./styles.ts";
+import { tabFolgen } from "./taborder.ts";
 import { el, renderPanel, renderPopover, type Visibility } from "./views.ts";
 
 /**
@@ -152,6 +152,7 @@ class InspectorLayer {
   private query = "";
   private tabOrderOn = false;
   private tests: ReadonlySet<string> = new Set();
+  private testsFehlen = false;
   private tabNumbers: { el: Element; scanned: DocumentScan; badge: HTMLElement }[] = [];
   private closedGroups = new Set<string>();
   /** Dateien von LiveAudit selbst — zählen nicht zum Seitengewicht. */
@@ -263,6 +264,7 @@ class InspectorLayer {
     this.host = host;
 
     if (this.root === null || this.root.parentNode !== shadow) {
+      this.openPopoverKey = null;
       shadow.replaceChildren();
       shadow.adoptedStyleSheets = [stylesheet()];
 
@@ -309,11 +311,29 @@ class InspectorLayer {
     this.result = result;
     this.scannedAt = new Date();
     this.weight = measureWeight(window, this.own);
+    const vorher = this.items;
     this.items = buildItems(result);
     this.selected = null;
-    this.openPopoverKey = null;
 
     this.listen(result);
+    // Ein Scan vergibt alle Schlüssel neu. Derselbe Befund am selben Element
+    // behält trotzdem sein offenes Popover und den Fokus — im Live-Modus kommt
+    // der Nachscan, während jemand liest.
+    this.render((key) => {
+      const alt = vorher.find((item) => item.key === key);
+      if (alt === undefined) return null;
+      const neu = this.items.find(
+        (item) =>
+          item.element === alt.element &&
+          item.finding.rule_id === alt.finding.rule_id &&
+          item.finding.message === alt.finding.message,
+      );
+      return neu?.key ?? null;
+    });
+  }
+
+  /** Zeichnet neu, was sich ohne Scan geändert hat — den Stand des Live-Modus. */
+  redraw(): void {
     this.render();
   }
 
@@ -351,11 +371,17 @@ class InspectorLayer {
 
   // --- Aufbau -------------------------------------------------------------
 
-  private render(): void {
+  /** `neuerKey` führt den Schlüssel eines Befunds aus dem vorigen Ergebnis nach. */
+  private render(neuerKey: (key: string) => string | null = (key) => key): void {
     const layer = this.layer;
     const panel = this.panel;
+    const popover = this.popover;
     const result = this.result;
-    if (layer === null || panel === null || result === null) return;
+    if (layer === null || panel === null || popover === null || result === null) return;
+
+    // Was den Fokus hält, wird gleich ersetzt und bekommt ihn am Ende zurück.
+    const shadow = panel.getRootNode() as ShadowRoot;
+    const aktiv = shadow.activeElement as HTMLElement | null;
 
     // Der Textfilter greift hier und nicht in `buildItems()`: Die Markernummern
     // sind vor jeder Filterung vergeben und bleiben beim Tippen stabil.
@@ -395,6 +421,7 @@ class InspectorLayer {
       const marker = el("button", {
         type: "button",
         class: `marker ${outcome}`,
+        "data-key": item.key,
         "aria-expanded": "false",
         "aria-controls": "liveaudit-popover",
         "aria-label": `Finding ${item.number}: ${item.finding.outcome.toUpperCase()}, ${item.finding.rule_id}`,
@@ -410,8 +437,8 @@ class InspectorLayer {
     this.tabNumbers = [];
     if (this.tabOrderOn) {
       let n = 0;
-      for (const scanned of result.documents) {
-        for (const element of tabOrder(scanned.idToElement)) {
+      for (const { scanned, elements } of tabFolgen(result)) {
+        for (const element of elements) {
           const placement = placementOf(result, scanned, element);
           if (placement === null || !isRendered(element, placement.rect)) continue;
           const badge = el("span", { class: "tabno", "aria-hidden": "true" }, [String(++n)]);
@@ -445,6 +472,7 @@ class InspectorLayer {
         weightOpen: this.weightOpen,
         tabOrder: this.tabOrderOn,
         tests: this.tests,
+        testsFehlen: this.testsFehlen,
       },
       {
         onSelect: (key) => this.select(key, true),
@@ -464,12 +492,7 @@ class InspectorLayer {
         },
         onClose: () => this.setPanelOpen(false, true),
         onDock: (side) => this.setDock(side),
-        onToggleLive: (an) => {
-          liveControl?.toggle(an);
-          // Ein Einschalten scannt neu und zeichnet den Layer ohnehin neu; ein
-          // Ausschalten muss die Beschriftung selbst nachziehen.
-          if (!an) this.render();
-        },
+        onToggleLive: (an) => liveControl?.toggle(an),
         // Nur merken, nicht neu zeichnen: Der Abschnitt öffnet und schließt
         // sich selbst, ein Neuzeichnen nähme den Fokus vom Aufklapper.
         onToggleTabOrder: (an) => {
@@ -477,15 +500,25 @@ class InspectorLayer {
           this.render();
         },
         onToggleTest: (id, an) => {
-          testmodus().then((m) => {
-            m.schalte(id, an, {
-              karte: this.result?.documents[0]?.idToElement,
-              wurzel: this.root,
-              fertig: () => this.render(),
-            });
-            this.tests = m.angeschaltet;
-            this.render();
-          });
+          testmodus().then(
+            (m) => {
+              // Während des Ladens geschlossen: Dann nähme niemand den Test zurück.
+              if (this.result === null || this.root === null) return;
+              const haupt = tabFolgen(this.result).find((f) => f.scanned.parent === null);
+              this.testsFehlen = false;
+              m.schalte(id, an, {
+                elemente: haupt?.elements ?? [],
+                wurzel: this.root,
+                fertig: () => this.render(),
+              });
+              this.tests = m.angeschaltet;
+              this.render();
+            },
+            () => {
+              this.testsFehlen = true;
+              this.render();
+            },
+          );
         },
         onToggleWeight: (offen) => {
           this.weightOpen = offen;
@@ -503,7 +536,29 @@ class InspectorLayer {
     }
 
     this.setPanelOpen(this.dock.open, false);
+
+    if (this.openPopoverKey !== null) {
+      const key = neuerKey(this.openPopoverKey);
+      // Ohne Marker hinge das Popover an nichts — behoben oder ausgefiltert.
+      if (key !== null && this.anchors.has(key)) this.fillPopover(key);
+      else this.closePopover(false);
+    }
     this.layout();
+
+    if (aktiv === null) return;
+    // Marker und Listeneintrag tragen den Schlüssel, alles andere eine feste
+    // `id`. Leiste und Schalter stehen am Ende für den Fall, dass es das
+    // Bedienelement nicht mehr gibt: Der erste, der den Fokus annimmt, behält ihn.
+    const key = neuerKey(aktiv.dataset.key ?? "");
+    const ersatz =
+      shadow.getElementById(aktiv.id) ??
+      [...shadow.querySelectorAll<HTMLElement>(`.${aktiv.classList[0]}`)].find(
+        (b) => b.dataset.key === key,
+      );
+    for (const ziel of [aktiv, ersatz, panel, this.toggle]) {
+      if (shadow.activeElement !== null) break;
+      ziel?.focus({ preventScroll: true });
+    }
   }
 
   // --- Geometrie ----------------------------------------------------------
@@ -705,13 +760,18 @@ class InspectorLayer {
   }
 
   private openPopover(key: string): void {
-    const popover = this.popover;
-    const item = this.items.find((candidate) => candidate.key === key);
-    if (popover === null || item === undefined) return;
-
     if (this.openPopoverKey !== null) {
       this.anchors.get(this.openPopoverKey)?.marker.setAttribute("aria-expanded", "false");
     }
+    this.fillPopover(key);
+    this.popover?.focus();
+  }
+
+  /** Füllt und zeigt das Popover, ohne den Fokus zu bewegen. */
+  private fillPopover(key: string): void {
+    const popover = this.popover;
+    const item = this.items.find((candidate) => candidate.key === key);
+    if (popover === null || item === undefined) return;
 
     renderPopover(popover, item, this.measure(item, this.placementFor(item)), {
       onReveal: () => this.reveal(key),
@@ -728,7 +788,6 @@ class InspectorLayer {
     this.anchors.get(key)?.marker.setAttribute("aria-expanded", "true");
     this.select(key, false);
     this.positionPopover();
-    popover.focus();
   }
 
   private closePopover(returnFocus: boolean): void {
@@ -789,7 +848,6 @@ export function show(result: ScanResult, dock?: DockSide): void {
   layer.show(result);
 }
 
-/** Die angedockte Kante wechseln, ohne neu zu scannen. */
 /**
  * Die URLs von LiveAudit selbst — Bundle und WASM-Modul. Sie werden beim
  * Seitengewicht herausgerechnet; sie gehören nicht zur geprüften Seite.
@@ -798,6 +856,7 @@ export function setOwnResources(urls: readonly string[]): void {
   layer.setOwnResources(urls);
 }
 
+/** Die angedockte Kante wechseln, ohne neu zu scannen. */
 export function dock(side: DockSide): void {
   layer.setDock(side);
 }
@@ -810,6 +869,11 @@ function testmodus(): Promise<typeof import("./testmode.ts")> {
 /** Entfernt den Inspector-Layer aus dem Dokument. */
 export function hide(): void {
   layer.hide();
+}
+
+/** Zeichnet den Layer neu, ohne zu scannen — nach einem Wechsel des Live-Modus. */
+export function redraw(): void {
+  layer.redraw();
 }
 
 /** Ob der Layer gerade im Dokument hängt. */

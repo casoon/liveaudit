@@ -21,8 +21,6 @@
  * diese Einstellungen tut.
  */
 
-import { tabOrder } from "@casoon/a11y-browser/taborder";
-
 /** WCAG 1.4.12: Zeilenhöhe 1,5, Absatzabstand 2, Zeichen 0,12, Wort 0,16 (je em). */
 const TEXTABSTAND = `
   *{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}
@@ -70,7 +68,7 @@ function schalteOhneCss(an: boolean): void {
 
 /** Was der Durchlauf von außen braucht: die Reihenfolge, einen Platz für die Anzeige, ein Ende. */
 export interface DurchlaufKontext {
-  karte: ReadonlyMap<number, Element> | undefined;
+  elemente: readonly Element[];
   wurzel: Element | null;
   fertig(): void;
 }
@@ -121,15 +119,28 @@ function anzeige(k: { wurzel: Element; fertig(): void }, id: string, inhalt: Nod
   return ende;
 }
 
-const beschreibeMeldung = (feld: HTMLInputElement): string => {
-  const ids = (feld.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
-  const text = ids
+const verweisText = (feld: Element, attribut: string): string =>
+  (feld.getAttribute(attribut) ?? "")
+    .split(/\s+/)
     .map((i) => document.getElementById(i)?.textContent?.trim() ?? "")
     .filter(Boolean)
     .join(" ");
-  const verbunden = text !== "" ? `linked “${text.slice(0, 50)}”` : "message not linked";
-  const aria = feld.getAttribute("aria-invalid") === "true" ? "aria-invalid" : "not aria-invalid";
-  return `${beschreibe(feld)} — ${feld.validationMessage} — ${verbunden}; ${aria}`;
+
+/**
+ * `vorher` ist der Text hinter `aria-describedby` vor der Validierung. Blieb er
+ * gleich, kann er ein Eingabehinweis sein oder eine Meldung, die schon dastand —
+ * das entscheidet die Person. `aria-errormessage` gilt nur mit `aria-invalid`.
+ */
+const beschreibeMeldung = (feld: HTMLInputElement, vorher: string | undefined): string => {
+  const ungueltig = feld.getAttribute("aria-invalid") === "true";
+  const fehler = ungueltig ? verweisText(feld, "aria-errormessage") : "";
+  const hinweis = verweisText(feld, "aria-describedby");
+  const text = `“${(fehler || hinweis).slice(0, 50)}”`;
+  let verbunden = `linked ${text}`;
+  if (fehler === "" && hinweis === "") verbunden = "message not linked";
+  else if (fehler === "" && hinweis === vorher)
+    verbunden = `described by ${text}, unchanged by validation: error or hint?`;
+  return `${beschreibe(feld)} — ${feld.validationMessage} — ${verbunden}; ${ungueltig ? "" : "not "}aria-invalid`;
 };
 
 /**
@@ -143,6 +154,13 @@ function formulare(k: { wurzel: Element; fertig(): void }): void {
   let ende: () => void = () => {};
   ende = anzeige(k, "forms", [text, knopf("End", () => ende())]);
   const formulare = [...document.forms];
+  if (formulare.length === 0) {
+    text.textContent = "No form on this page. Nothing was checked.";
+    return;
+  }
+  const vorher = new Map(
+    formulare.flatMap((f) => [...f.elements].map((e) => [e, verweisText(e, "aria-describedby")])),
+  );
   const erstes = formulare.find((f) => !f.checkValidity());
   erstes?.reportValidity();
   setTimeout(() => {
@@ -154,14 +172,14 @@ function formulare(k: { wurzel: Element; fertig(): void }): void {
         ? [`${formulare.length} form(s) valid.`]
         : felder.map((f) => {
             const zeile = document.createElement("div");
-            zeile.textContent = beschreibeMeldung(f);
+            zeile.textContent = beschreibeMeldung(f, vorher.get(f));
             return zeile;
           })),
     );
   }, 150);
 }
 
-function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element }): void {
+function durchlauf(k: DurchlaufKontext & { wurzel: Element }): void {
   let i = -1;
   const text = document.createElement("span");
   text.setAttribute("style", "flex:1 1 20em");
@@ -172,7 +190,8 @@ function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element 
     const ziel = k.elemente[i] as HTMLElement;
     ziel.focus({ preventScroll: false });
     ziel.scrollIntoView?.({ block: "nearest" });
-    const gelandet = document.activeElement === ziel;
+    // Im Shadow Root nennt `document.activeElement` nur den Host.
+    const gelandet = (ziel.getRootNode() as Document | ShadowRoot).activeElement === ziel;
     text.textContent = `Stop ${i + 1} of ${n}: ${beschreibe(ziel)}${
       gelandet ? "" : " — focus did not land"
     }`;
@@ -205,9 +224,9 @@ function durchlauf(k: DurchlaufKontext & { elemente: Element[]; wurzel: Element 
 /** Schaltet einen Test ein oder aus. Unbekannte Kennungen tun nichts. */
 export function schalte(id: string, an: boolean, kontext?: DurchlaufKontext): void {
   if (id === "walk" || id === "forms") {
-    if (an && kontext?.karte !== undefined && kontext.wurzel !== null && beendeDurchlauf === null) {
+    if (an && kontext !== undefined && kontext.wurzel !== null && beendeDurchlauf === null) {
       const k = { ...kontext, wurzel: kontext.wurzel };
-      if (id === "walk") durchlauf({ ...k, elemente: tabOrder(kontext.karte) });
+      if (id === "walk") durchlauf(k);
       else formulare(k);
     } else if (!an) beendeDurchlauf?.();
     return;

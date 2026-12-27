@@ -5,6 +5,7 @@
  * und den geprüften Teilbaum nicht anfassen (keine Attribute am Element).
  */
 
+import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { HOST, naechsterRahmen, oeffne, verbirg, zeige } from "./helpers";
 
@@ -108,10 +109,15 @@ test("der Formulartest listet ungültige Felder und sendet nichts", async ({ pag
         ].map((e) => e.textContent ?? ""),
       HOST,
     );
-  await expect.poll(async () => (await lies()).length).toBe(2);
+  await expect.poll(async () => (await lies()).length).toBe(4);
   const zeilen = await lies();
-  // Das Feld mit `aria-describedby` ist verbunden, das andere nicht.
-  expect(zeilen.find((z) => z.includes("#name"))).toContain("linked “Please enter your name.”");
+  // Verbunden ist, was die Validierung gesetzt hat oder `aria-errormessage` nennt.
+  expect(zeilen.find((z) => z.includes("#ort"))).toContain("linked “Please enter your city.”");
+  expect(zeilen.find((z) => z.includes("#plz"))).toContain("linked “Please enter your zip code.”");
+  // Ein Text, der vorher schon dastand, ist womöglich nur ein Hinweis.
+  expect(zeilen.find((z) => z.includes("#name"))).toContain(
+    "described by “As on your passport.”, unchanged by validation",
+  );
   expect(zeilen.find((z) => z.includes("#mail"))).toContain("message not linked");
   expect(gesendet).toBe(false);
   await page.locator(`${HOST} .root > div > button`, { hasText: "End" }).click();
@@ -119,4 +125,32 @@ test("der Formulartest listet ungültige Felder und sendet nichts", async ({ pag
     "aria-pressed",
     "false",
   );
+});
+
+test("der Formulartest behauptet ohne Formular nichts", async ({ page }) => {
+  await page.locator(`${HOST} #liveaudit-test-forms`).click();
+  await expect(
+    page.locator(`${HOST} .root > div`, { hasText: "No form on this page" }),
+  ).toContainText("Nothing was checked.");
+});
+
+test("fehlt testmode.js neben dem Bundle, sagt es die Seitenleiste", async ({ page }) => {
+  await page.route("**/testmode.js", (route) => route.fulfill({ status: 404, body: "" }));
+  await page.locator(`${HOST} #liveaudit-test-nocss`).click();
+  await expect(page.locator(`${HOST} .panel [role="status"]`).first()).toContainText(
+    "Test mode did not load.",
+  );
+});
+
+test("die Demo der Projektseite bringt den Test-Modus mit", async ({ page }) => {
+  // Kopiert, was der Seitenbau kopiert; die Dateien sind ignoriert.
+  execFileSync(process.execPath, ["scripts/site-demo.js"]);
+  await page.reload();
+  await page.evaluate(async () => {
+    const pfad = "/site/public/demo/inspector.js";
+    await (await import(pfad)).enable().show();
+  });
+  const knopf = page.locator(`${HOST} #liveaudit-test-nocss`);
+  await knopf.click();
+  await expect(knopf).toHaveAttribute("aria-pressed", "true");
 });

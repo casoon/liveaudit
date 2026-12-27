@@ -26,19 +26,21 @@ import {
   dock as dockLayer,
   hide as hideLayer,
   isVisible as layerVisible,
+  redraw,
   setOwnResources,
   show as showLayer,
 } from "@liveaudit/ui";
 
 import { forget, isEnabled, remember } from "./gate.ts";
 
-// Bundle und WASM-Modul liegen nebeneinander (siehe scripts/bundle.js) und
+// Bundle, Nachgeladenes und WASM-Module liegen nebeneinander (siehe scripts/bundle.js) und
 // gehören nicht zur geprüften Seite — beim Seitengewicht zählen sie nicht mit.
 // Nur gemerkt, nicht angewendet: Das ändert nichts an der Seite, auch ohne
 // Freischaltung nicht.
 setOwnResources([
   import.meta.url,
   new URL("a11y_wasm_bg.wasm", import.meta.url).href,
+  new URL("testmode.js", import.meta.url).href,
   new URL("visual.js", import.meta.url).href,
   new URL("visual_wasm_bg.wasm", import.meta.url).href,
 ]);
@@ -75,6 +77,16 @@ export { FLAG, forget, isEnabled, remember } from "./gate.ts";
 
 let ready: Promise<unknown> | null = null;
 let live: LiveHandle | null = null;
+
+/**
+ * Ob der Live-Modus gewollt ist — nicht, ob schon beobachtet wird: Der Scan
+ * davor ist asynchron, und solange er läuft, gibt es noch kein `live`.
+ */
+let liveAn = false;
+let liveZeiten: LiveOptions = {};
+
+/** Zählt `show()` und `hide()`: Nur der jüngste Aufruf darf den Layer zeichnen. */
+let lauf = 0;
 
 /**
  * Womit zuletzt gescannt wurde.
@@ -188,11 +200,28 @@ export async function scanDocument(root?: Element, options?: ScanOptions): Promi
  * von `<body>` und ist `position: fixed` mit `pointer-events: none` — er
  * verändert damit weder Layout noch Scrollhöhe der Seite und fängt keine Klicks
  * ab, die der Seite gelten.
+ *
+ * Läuft der Live-Modus, läuft er danach mit diesem Ergebnis, dieser Wurzel und
+ * diesen Optionen weiter. Kommt während des Scans ein `hide()` oder ein neuerer
+ * Aufruf dazu, bleibt es beim zurückgegebenen Ergebnis — gezeichnet wird nichts.
  */
 export async function show(root?: Element, options?: ShowOptions): Promise<ScanResult> {
   zuletzt = { root, options };
+  const meiner = ++lauf;
   const result = await scanDocument(root, options);
+  if (meiner !== lauf) return result;
+
+  live?.stop();
+  live = null;
   showLayer(result, options?.dock);
+  if (liveAn) {
+    live = watchLive(
+      result,
+      root ?? document.documentElement,
+      (aktualisiert) => showLayer(aktualisiert),
+      { ...options, ...liveZeiten },
+    );
+  }
   return result;
 }
 
@@ -215,15 +244,18 @@ export function dock(side: DockSide): void {
  * Stand des letzten vollständigen Scans; siehe `@casoon/a11y-browser/live`.
  */
 export async function watch(root?: Element, options?: WatchOptions): Promise<ScanResult> {
-  const result = await show(root, options);
-  live?.stop();
-  live = watchLive(
-    result,
-    root ?? document.documentElement,
-    (aktualisiert) => showLayer(aktualisiert),
-    options ?? {},
-  );
-  return result;
+  liveZeiten = { debounceMs: options?.debounceMs, maxWaitMs: options?.maxWaitMs };
+  liveAn = true;
+  try {
+    return await show(root, options);
+  } catch (err) {
+    // Ohne Scan gibt es nichts zu beobachten — der Schalter darf nicht „an" zeigen.
+    if (live === null) {
+      liveAn = false;
+      redraw();
+    }
+    throw err;
+  }
 }
 
 /**
@@ -241,6 +273,12 @@ export async function rescan(root?: Element): Promise<void> {
 
 /** Beendet den Live-Modus. Der Layer bleibt stehen, wie er ist. */
 export function unwatch(): void {
+  stoppeLive();
+  redraw(); // Der Schalter in der Seitenleiste zeigt sonst weiter „an".
+}
+
+function stoppeLive(): void {
+  liveAn = false;
   live?.stop();
   live = null;
 }
@@ -249,7 +287,7 @@ export function unwatch(): void {
 // hängt unter `browser`, nicht über diesem Paket —, deshalb wird er hier
 // angemeldet.
 configureLive({
-  isActive: () => live !== null,
+  isActive: () => liveAn,
   toggle: (an) => {
     if (an) void watch(zuletzt.root, zuletzt.options);
     else unwatch();
@@ -259,8 +297,9 @@ configureLive({
 /** Entfernt den Inspector-Layer. Danach ist von LiveAudit nichts mehr im DOM. */
 export function hide(): void {
   // Ohne den Layer gibt es nichts mehr aufzufrischen — weiterzuscannen wäre
-  // Arbeit, die niemand sieht.
-  unwatch();
+  // Arbeit, die niemand sieht. Ein noch laufender Scan zeichnet nicht mehr.
+  lauf++;
+  stoppeLive();
   hideLayer();
 }
 

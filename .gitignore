@@ -3,6 +3,7 @@ node_modules/
 dist/
 # Von scripts/site-demo.js aus dist/ kopiert.
 site/public/demo/inspector.js
+site/public/demo/testmode.js
 site/public/demo/a11y_wasm_bg.wasm
 site/dist/
 # Von npm/package.json (prepublishOnly) aus dist/ kopiert.

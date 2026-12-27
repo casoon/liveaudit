@@ -165,8 +165,8 @@ Measured on 2026-09-18 across five real documents from 1,244 to 723,613 nodes
 
 LiveAudit is **self-hosted**: install
 [`@casoon/liveaudit`](https://www.npmjs.com/package/@casoon/liveaudit) (or build
-it from this repository) and serve `inspector.js` and `a11y_wasm_bg.wasm` side by
-side from your own domain. There is no CDN — a centrally hosted script would
+it from this repository) and serve its `.js` and `.wasm` files side by side from
+your own domain — `inspector.js` loads the others from there. There is no CDN — a centrally hosted script would
 make its domain a permanent dependency of every site that embeds it, which is a
 poor trade for a tool you only need occasionally.
 

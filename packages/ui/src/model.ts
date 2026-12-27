@@ -210,16 +210,21 @@ export interface ScanEvidence {
 
 export function scanEvidence(result: ScanResult, scannedAt: Date): ScanEvidence {
   const ran = new Set<string>();
+  // Ein nachgescannter Teilbaum ist ein eigener Eintrag, aber kein eigenes
+  // Dokument, und seine Knoten zählen nur dort — deshalb die Zuordnung statt
+  // `scanned.nodes`, das auf dem Stand des Vollscans bleibt.
+  const dokumente = new Set<Document | undefined>();
   let nodes = 0;
   for (const scanned of result.documents) {
-    nodes += scanned.nodes;
+    nodes += scanned.idToElement.size;
+    dokumente.add(scanned.idToElement.get(0)?.ownerDocument);
     for (const run of scanned.report.rule_runs) {
       if (run.not_run === undefined) ran.add(run.rule_id);
     }
   }
   return {
     nodes,
-    documents: result.documents.length,
+    documents: dokumente.size,
     rulesRan: ran.size,
     rulesNotRun: notRunRules(result).length,
     scannedAt,

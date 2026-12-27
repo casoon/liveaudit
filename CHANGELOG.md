@@ -76,6 +76,19 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Fixed
 
+- **Live mode:** a rescan no longer leaves the popover stuck open. Popover, keyboard focus and the scroll position of
+  the list survive a rescan as long as the finding does.
+- **Live mode:** the sidebar switch shows the running state right away and follows `unwatch()`.
+- **Live mode:** `show()` with another root or other options is no longer overwritten by the next rescan; live mode
+  continues with them. `hide()` and `unwatch()` also take effect while a scan is still running.
+- **Live mode:** tab order numbers and the focus walk stay complete after a rescan, and a rescanned subtree is no longer
+  labelled as a same-origin frame or counted as a document.
+- **Test mode:** the focus walk recognises focus inside shadow roots. The form test honours `aria-errormessage`, tells a
+  description that was there before validation from an error message, and says so when the page has no form.
+- **Test mode:** the sidebar says when `testmode.js` is missing next to `inspector.js`.
+- **Page weight:** `testmode.js` is not counted as part of the inspected page.
+- **Site:** the demo ships the test mode, the embedding guide copies every file of the package, and the demo no longer
+  calls contrast rules that did not run `UNTESTED`.
 - **Collector:** with `@casoon/a11y-wasm` 0.17.5, visually hidden text (the `.sr-only` pattern) gets no contrast finding
   (the collector sets the new flag bit), and `color/link-indistinct`, `contrast/control-*` and
   `images/css-image-text-alternative` are listed as not run instead of run with zero findings.

@@ -81,6 +81,8 @@ export interface PanelState {
   tabOrder: boolean;
   /** Eingeschaltete Tests des Test-Modus. */
   tests: ReadonlySet<string>;
+  /** `testmode.js` ließ sich nicht laden. */
+  testsFehlen: boolean;
 }
 
 /**
@@ -211,7 +213,7 @@ function weightSection(weight: PageWeight, offen: boolean, cb: PanelCallbacks): 
   ];
 
   const details = el("details", { class: "group weight" }, [
-    el("summary", {}, [
+    el("summary", { id: "liveaudit-summary-weight" }, [
       el("h3", { id: "liveaudit-group-weight" }, [
         `Page weight — ${kb(weight.total.bytes)} · ${weight.total.requests} requests`,
       ]),
@@ -308,7 +310,9 @@ function group(
   cb: PanelCallbacks,
 ): HTMLElement {
   const details = el("details", { class: "group" }, [
-    el("summary", {}, [el("h3", { id: `liveaudit-group-${id}` }, [title])]),
+    el("summary", { id: `liveaudit-summary-${id}` }, [
+      el("h3", { id: `liveaudit-group-${id}` }, [title]),
+    ]),
     ...children,
   ]) as HTMLDetailsElement;
   details.open = !state.closed.has(id);
@@ -324,12 +328,12 @@ function group(
  * Oberflächen dieselben; hier wird nur beschriftet, nicht umbenannt.
  */
 export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCallbacks): void {
-  // Alles baut neu; ohne das verlöre ein bedientes Element — der Textfilter beim
-  // Tippen, ein Zähler bei der Tastenbedienung — den Fokus.
-  const activeId = (panel.getRootNode() as ShadowRoot).activeElement?.id ?? "";
+  // Alles baut neu; ohne das spränge die Liste an den Anfang. Den Fokus stellt
+  // der Aufrufer wieder her — Bedienelemente tragen dafür eine feste `id`.
+  const scrollTop = panel.querySelector(".panel-body")?.scrollTop ?? 0;
   panel.replaceChildren();
 
-  const close = el("button", { type: "button", class: "close" }, ["Close"]);
+  const close = el("button", { type: "button", class: "close", id: "liveaudit-close" }, ["Close"]);
   close.addEventListener("click", cb.onClose);
 
   // Die Andockwahl steht in der Kopfleiste und nicht in einem Menü: vier
@@ -342,6 +346,7 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
       {
         type: "button",
         class: "dock-btn",
+        id: `liveaudit-dock-${side}`,
         "data-side": side,
         "aria-pressed": String(side === state.dock),
       },
@@ -365,6 +370,13 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
       ...(state.live.verfuegbar ? [liveSchalter(state, cb)] : []),
       tabOrderSchalter(state, cb),
       ...testSchalter(state, cb),
+      ...(state.testsFehlen
+        ? [
+            el("p", { class: "note", role: "status" }, [
+              "Test mode did not load. testmode.js has to be served next to inspector.js.",
+            ]),
+          ]
+        : []),
       // Die vier Zähler sind die vier Filter: Zahl, Zustand, Erklärung — und
       // UNTESTED steht gleichrangig neben FAIL. Der Erklärtext bleibt sichtbar.
       el(
@@ -512,13 +524,7 @@ export function renderPanel(panel: HTMLElement, state: PanelState, cb: PanelCall
 
   if (state.weight !== null) body.append(weightSection(state.weight, state.weightOpen, cb));
 
-  const refocus = activeId === "" ? null : panel.querySelector<HTMLElement>(`#${activeId}`);
-  if (refocus !== null) {
-    refocus.focus();
-    if (refocus instanceof HTMLInputElement && refocus.type === "search") {
-      refocus.setSelectionRange(refocus.value.length, refocus.value.length);
-    }
-  }
+  body.scrollTop = scrollTop;
 }
 
 /** Was eine Messung am Ankerpunkt über die Sichtbarkeit des Elements sagt. */
@@ -559,7 +565,9 @@ export function renderPopover(
 ): void {
   popover.replaceChildren();
 
-  const close = el("button", { type: "button", class: "close" }, ["Close"]);
+  const close = el("button", { type: "button", class: "close", id: "liveaudit-pop-close" }, [
+    "Close",
+  ]);
   close.addEventListener("click", cb.onClose);
 
   popover.append(
@@ -584,7 +592,7 @@ export function renderPopover(
       item.finding.wcag_level === undefined ? "" : ` (Level ${item.finding.wcag_level})`;
     addFact("WCAG", `${item.finding.wcag.join(", ")}${level}`);
   }
-  if (item.documentId !== 0) addFact("Document", `Same-origin frame #${item.documentId}`);
+  if (item.scanned.parent !== null) addFact("Document", `Same-origin frame #${item.documentId}`);
   addFact("Position", visibilityText(visibility));
   popover.append(facts);
 
@@ -598,9 +606,13 @@ export function renderPopover(
     popover.append(el("p", { class: "note" }, [`Suggestion: ${item.finding.suggestion}`]));
   }
 
-  const reveal = el("button", { type: "button", class: "action" }, ["Reveal element"]);
+  const reveal = el("button", { type: "button", class: "action", id: "liveaudit-pop-reveal" }, [
+    "Reveal element",
+  ]);
   reveal.addEventListener("click", cb.onReveal);
-  const details = el("button", { type: "button", class: "action" }, ["Details in the list"]);
+  const details = el("button", { type: "button", class: "action", id: "liveaudit-pop-details" }, [
+    "Details in the list",
+  ]);
   details.addEventListener("click", cb.onDetails);
   popover.append(el("div", { class: "actions" }, [reveal, details]));
 }
