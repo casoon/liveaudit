@@ -349,8 +349,11 @@ Seite von innen.
 **82 % seiner Grenze von 25 KB** — das Seitengewicht hat 2,4 KB gekostet, davon
 rund 1,4 KB die Messung selbst, der Rest Tabelle, CSS und Hinweise. Die Grenze
 wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
-[decisions.md](decisions.md). Sparpotenzial bliebe etwa im CSS, das als
-Zeichenkette nicht minifiziert wird.
+[decisions.md](decisions.md).
+
+**Stand 27.12.2026:** `inspector.js` **25,9 KB gzip** (99 % von 26 KB), `testmode.js` 1,9 KB. Das Plugin in
+`scripts/bundle.js` minifiziert das Stylesheet jetzt; ohne das läge das Bundle über der Grenze. Die nächste
+Erweiterung im Kern braucht Platz an anderer Stelle oder eine bewusste Anhebung.
 
 **Stand 07.12.2026:** `@casoon/a11y-wasm` 0.18.0: WASM 486,5 KB roh / **203,3 KB gzip** (97 % von 210 KB), `inspector.js` **25,5 KB gzip** (98 % von 26 KB), `visual_wasm_bg.wasm` 100,2 KB gzip (91 % von 110 KB).
 
@@ -454,7 +457,7 @@ Summe, Anteil anderer Herkünfte, dazu TTFB, DOMContentLoaded, Load, LCP und CLS
   melden keine Größe; sie stehen als „unknown" neben der Summe, nicht als 0 in ihr.
 - **Nur Geladenes zählt**, ein voller Puffer (250 Einträge) wird ausgewiesen,
   LCP und CLS stehen dort auf „not measured", wo der Browser sie nicht misst.
-- **LiveAudit rechnet sich heraus**: Bundle und WASM-Modul meldet das
+- **LiveAudit rechnet sich heraus**: Bundle, nachgeladene Teile und WASM-Module meldet das
   Einstiegspaket über `import.meta.url` an den Layer.
 - **Nur Zahlen, keine Grenzwerte.** Ein Budget, gegen das gemessen wird, teilt
   sich LiveAudit mit auditmysites `[budgets]` — das gehört an eine gemeinsame
@@ -512,6 +515,16 @@ Der Schalter meldet sich über `configureLive()` an — die Oberfläche kennt
 `watch()` nicht, weil sie unter `browser` hängt und nicht über dem
 Einstiegspaket.
 
+- **Der Schalter zeigt, was gewollt ist**, auch während der erste Scan noch läuft.
+- **Der jüngste Aufruf gewinnt.** `show()` und `watch()` scannen asynchron; ein `hide()` oder ein
+  neuerer Aufruf dazwischen verhindert, dass der ältere noch zeichnet.
+- **`show()` beendet den Live-Modus nicht**, sondern gibt ihm die neue Wurzel und die neuen Optionen.
+- **Ein Nachscan nimmt niemandem den Platz weg.** Offenes Popover, Fokus und Scrollposition bleiben,
+  solange es denselben Befund am selben Element noch gibt; sonst schließt das Popover, und der Fokus
+  geht an die Leiste.
+- **Tab-Reihenfolge und Scan-Nachweis zählen je Dokument**, nicht je Eintrag in `documents`
+  (`packages/ui/src/taborder.ts`, `scanEvidence()`).
+
 Der Aufbau folgt der Messung aus dem Spike: Der Collector ist der Engpass
 (79 ms bei 31.000 Knoten, rund 90 % der Gesamtzeit). Ein Vollscan je Mutation
 wäre auf einer Seite, die sich bewegt, sofort spürbar. Deshalb:
@@ -537,6 +550,10 @@ wäre auf einer Seite, die sich bewegt, sofort spürbar. Deshalb:
   weg, die im geänderten Teil lagen oder nicht mehr im Dokument hängen. Die
   Element-Zuordnung wird dabei mitgeräumt, sonst hielte sie abgehängte Knoten
   fest und der Speicher wüchse mit jeder Änderung.
+
+**Bekannter Fehler in `@casoon/a11y-browser` (barrierlab), Stand 0.2.0:** Befunde an der Wurzel eines
+nachgescannten Teilbaums gelten dort als dokumentweit und fallen weg. Ändert sich ein Attribut an einem
+`<img>` ohne `alt`, verschwindet dessen Befund bis zum nächsten Vollscan.
 
 **Zwei Grenzen, beide ausdrücklich:**
 
@@ -628,7 +645,7 @@ Bis zum 20.09.2026 war er deshalb von Hand über eine Schaltfläche in
 `examples/inspector.html` gemessen. Das ist keine Regressionsprüfung: Es fällt
 nur auf, wenn jemand hinsieht.
 
-`pnpm test:browser` fährt jetzt 33 Fälle in `tests/browser/` gegen Chromium:
+`pnpm test:browser` fährt die Fälle in `tests/browser/` gegen Chromium, darunter:
 
 | Datei | Prüft |
 |---|---|
@@ -637,6 +654,8 @@ nur auf, wenn jemand hinsieht.
 | `geometrie.spec.ts` | Marker über Same-Origin-Rahmen (samt `clientLeft`) und offenem Shadow Root, Mitwandern beim Scrollen, Neusetzen bei geänderter Fenstergröße |
 | `kontrast.spec.ts` | Hintergrund an Shadow-Grenzen und am Slot, Farben in `oklch()` und `lab()`, dazu die fünf bekannten Fälle aus `examples/contrast.html` als Regressionsschutz |
 | `live.spec.ts` | Der Layer läuft mit: Element dazu, Element weg, Befund behoben, Nachbarbefund unberührt, `unwatch()` beendet es; eine nie ruhende Seite hungert ihn nicht aus; `change` und `rescan()` erfassen reine CSS-Zustände |
+| `live-ablauf.spec.ts` | Popover, Fokus, Scrollposition, Tab-Nummern und Nachweis über einen Nachscan hinweg; Schalterstand; `hide()`, `unwatch()` und `show()` während eines laufenden Scans |
+| `testmodus.spec.ts` | Die vier Tests wirken, lassen sich zurücknehmen und fassen den Teilbaum nicht an; fehlendes `testmode.js` wird gemeldet; die Demo der Projektseite bringt es mit |
 | `regeln-ohne-lauf.spec.ts` | Die Gruppe der Regeln ohne Lauf nennt die Tier-3-Kennungen samt Grund, und verschwindet, sobald der Durchgang lief |
 | `nachweis.spec.ts` | Ein Dokument ohne Befund zeigt Knoten, gelaufene Regeln und Zeitpunkt; ausgefilterte Befunde behalten den Filterhinweis |
 | `gewicht.spec.ts` | Je eine Datei pro Art wird gezählt, LiveAudits eigene Dateien nicht; Chromium liefert LCP; der aufgeklappte Abschnitt bleibt beim Neuzeichnen offen |

@@ -32,6 +32,20 @@ test("die Seitenleiste zählt die Dateien der Seite nach Kategorie, ohne LiveAud
   await expect(lcp).toContainText("ms");
 });
 
+test("auch der nachgeladene Test-Modus zählt nicht zum Gewicht der Seite", async ({ page }) => {
+  await oeffne(page, "/tests/browser/fixtures/gewicht.html");
+  await zeige(page);
+  const summe = page.locator(`${HOST} details.weight tfoot tr`).first().locator("td").first();
+  const vorher = await summe.textContent();
+
+  const knopf = page.locator(`${HOST} #liveaudit-test-spacing`);
+  await knopf.click();
+  await expect(knopf).toHaveAttribute("aria-pressed", "true");
+  await zeige(page);
+
+  await expect(summe).toHaveText(vorher ?? "");
+});
+
 test("der aufgeklappte Abschnitt bleibt offen, wenn die Leiste neu zeichnet", async ({ page }) => {
   await oeffne(page, "/tests/browser/fixtures/gewicht.html");
   await zeige(page);

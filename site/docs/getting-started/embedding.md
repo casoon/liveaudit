@@ -1,6 +1,6 @@
 ---
 title: Embedding it
-description: Install the package, copy the two files into your own site, unlock the page.
+description: Install the package, copy its files into your own site, unlock the page.
 order: 10
 ---
 
@@ -14,23 +14,26 @@ of every site that embeds it — a poor trade for a tool you need occasionally.
 npm install @casoon/liveaudit
 ```
 
-The package holds two files that belong next to each other:
+The package holds files that belong next to each other:
 
-- `inspector.js` — 18.8 kB gzipped, the collector, the API and the inspector layer
-- `a11y_wasm_bg.wasm` — 80.9 kB gzipped, the rule engine
+- `inspector.js` — 26 kB gzipped, the collector, the API and the inspector layer
+- `a11y_wasm_bg.wasm` — 203 kB gzipped, the rule engine
+- `testmode.js` — 2 kB gzipped, the test-mode switches, loaded on first use
+- `visual.js` and `visual_wasm_bg.wasm` — 5 kB and 100 kB gzipped, the visual check, loaded
+  on first use
 
-Building from this repository gives the same two files in `dist/` (`pnpm install`, then
-`pnpm build`). The build enforces a size budget and fails when it is exceeded (25 kB for the
-JavaScript, 100 kB for the module). A budget that is only reported is not a budget.
+Building from this repository gives the same files in `dist/` (`pnpm install`, then
+`pnpm build`). The build enforces a size budget per file and fails when it is exceeded (26 kB
+for `inspector.js`, 210 kB for the rule engine). A budget that is only reported is not a budget.
 
 ## Serve
 
-Copy both files into your own site as part of your build, keeping them side by side — the
-module resolves its WebAssembly relative to itself:
+Copy them into your own site as part of your build, keeping them side by side — `inspector.js`
+resolves everything it loads relative to itself:
 
 ```bash
 mkdir -p public/vendor/liveaudit
-cp node_modules/@casoon/liveaudit/inspector.js node_modules/@casoon/liveaudit/a11y_wasm_bg.wasm public/vendor/liveaudit/
+cp node_modules/@casoon/liveaudit/*.js node_modules/@casoon/liveaudit/*.wasm public/vendor/liveaudit/
 ```
 
 ```html

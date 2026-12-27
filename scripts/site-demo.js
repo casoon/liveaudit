@@ -2,9 +2,9 @@
  * Legt die gebauten Artefakte neben die Demo-Seite der Projektseite.
  *
  * `site/public/demo/start.js` gehört zur Seite und liegt im Repository;
- * `inspector.js` und `a11y_wasm_bg.wasm` entstehen aus `pnpm build` und werden
- * hierher kopiert, statt committet zu werden — die Demo zeigt sonst irgendwann
- * einen Stand, den niemand mehr baut.
+ * die übrigen Dateien entstehen aus `pnpm build` und werden hierher kopiert,
+ * statt committet zu werden — die Demo zeigt sonst irgendwann einen Stand, den
+ * niemand mehr baut.
  */
 
 import { copyFile, mkdir, stat } from "node:fs/promises";
@@ -15,7 +15,8 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist");
 const ziel = join(root, "site", "public", "demo");
 
-const DATEIEN = ["inspector.js", "a11y_wasm_bg.wasm"];
+// `testmode.js` lädt `inspector.js` erst beim ersten Test-Schalter nach.
+const DATEIEN = ["inspector.js", "testmode.js", "a11y_wasm_bg.wasm"];
 
 for (const name of DATEIEN) {
   try {

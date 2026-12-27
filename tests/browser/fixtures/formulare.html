@@ -9,7 +9,12 @@
   <h1>Form</h1>
   <form id="f" action="/gesendet" novalidate>
     <label>Name <input id="name" name="name" required aria-describedby="name-fehler"></label>
-    <span id="name-fehler">Please enter your name.</span>
+    <span id="name-fehler">As on your passport.</span>
+    <label>City <input id="ort" name="ort" required aria-describedby="ort-fehler"></label>
+    <span id="ort-fehler"></span>
+    <label>Zip <input id="plz" name="plz" required aria-errormessage="plz-fehler" aria-describedby="plz-hinweis"></label>
+    <span id="plz-hinweis">Five digits.</span>
+    <span id="plz-fehler">Please enter your zip code.</span>
     <label>Mail <input id="mail" name="mail" type="email" required></label>
     <label>Fine <input id="fein" name="fein" value="x"></label>
     <button type="submit">Send</button>
@@ -19,6 +24,14 @@
   import { enable } from "../../../dist/inspector.js";
 
   enable();
+
+  // Wie eine echte Seite: Der Fehlertext entsteht erst mit der Validierung.
+  document.getElementById("ort").addEventListener("invalid", () => {
+    document.getElementById("ort-fehler").textContent = "Please enter your city.";
+  });
+  document.getElementById("plz").addEventListener("invalid", (e) => {
+    e.target.setAttribute("aria-invalid", "true");
+  });
 </script>
 </body>
 </html>

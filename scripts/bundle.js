@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist");
@@ -39,21 +39,22 @@ try {
 await mkdir(dist, { recursive: true });
 
 // Das Stylesheet steht als Zeichenkette im Quelltext und wird von esbuild nicht
-// minifiziert; die Kommentare darin wären sonst Auslieferungsgewicht.
-const cssOhneKommentare = {
-  name: "css-ohne-kommentare",
+// von selbst minifiziert; Kommentare und Einrückung wären sonst Auslieferungsgewicht.
+const cssMinifizieren = {
+  name: "css-minifizieren",
   setup(b) {
     b.onLoad({ filter: /ui[\\/]src[\\/]styles\.ts$/ }, async (args) => {
       const quelle = await readFile(args.path, "utf8");
-      const start = quelle.indexOf("export const STYLES = `");
-      const css = quelle.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
-      return { contents: quelle.slice(0, start) + css, loader: "ts" };
+      const anfang = "export const STYLES = `";
+      const css = quelle.slice(quelle.indexOf(anfang) + anfang.length, quelle.lastIndexOf("`"));
+      const { code } = await transform(css, { loader: "css", minify: true });
+      return { contents: `export const STYLES = ${JSON.stringify(code)};`, loader: "ts" };
     });
   },
 };
 
 await build({
-  plugins: [cssOhneKommentare],
+  plugins: [cssMinifizieren],
   entryPoints: [join(root, "packages", "liveaudit", "src", "index.ts")],
   outfile: join(dist, "inspector.js"),
   bundle: true,

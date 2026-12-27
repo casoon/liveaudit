@@ -42,7 +42,7 @@ async function scannen() {
         "Every marker sits on the element it belongs to; the sidebar groups them by category. " +
         (kontrast.checked
           ? "The contrast pass ran."
-          : "Without the contrast pass the two contrast rules report UNTESTED, not PASS."),
+          : "Without the contrast pass the contrast rules did not run; the sidebar lists them with the reason."),
     );
   } catch (err) {
     melde(`The inspector did not start: ${err instanceof Error ? err.message : String(err)}`);

@@ -108,6 +108,9 @@ await LiveAudit.rescan(panel);           // in live mode: just this subtree
 
 Without live mode, `rescan()` repeats the last `show()`.
 
+Calling `show()` while live mode runs keeps it running, from then on for the new root and
+options. `hide()` during a scan wins: the call still returns its result, but nothing is drawn.
+
 ## Unlocking from your own code
 
 ```js

@@ -136,10 +136,10 @@ const latestRelease = config.changelog
   />
 
   <Quickstart
-    lead="LiveAudit is self-hosted: you install it, copy two files into your own project and serve them from your own domain. A centrally hosted script would make someone else's domain a permanent dependency of your site."
+    lead="LiveAudit is self-hosted: you install it, copy its files into your own project and serve them from your own domain. A centrally hosted script would make someone else's domain a permanent dependency of your site."
     steps={[
-      'Install it: <code>npm install @casoon/liveaudit</code> — the package holds <code>inspector.js</code> and <code>a11y_wasm_bg.wasm</code>, built and ready.',
-      'Copy both files next to each other into your own site and add the script tag. The module loads its WebAssembly from beside itself.',
+      'Install it: <code>npm install @casoon/liveaudit</code> — the package holds <code>inspector.js</code>, its WebAssembly and the parts it loads on demand, built and ready.',
+      'Copy the .js and .wasm files next to each other into your own site and add the script tag. The module loads everything else from beside itself.',
       'Open the page with <code>?liveaudit</code>. Without the flag the script registers nothing, creates no global and loads no WebAssembly.',
       'Call <code>LiveAudit.show()</code> from the console or from your own toolbar.',
     ]}
@@ -175,7 +175,7 @@ const latestRelease = config.changelog
       },
       {
         q: "Can I load it from a CDN?",
-        a: "No, deliberately not. LiveAudit is self-hosted: you serve inspector.js and a11y_wasm_bg.wasm from your own domain, so a centrally hosted script never becomes a permanent dependency of every site that embeds it.",
+        a: "No, deliberately not. LiveAudit is self-hosted: you serve its files from your own domain, so a centrally hosted script never becomes a permanent dependency of every site that embeds it.",
       },
       {
         q: "Why isn't contrast checked by default?",
