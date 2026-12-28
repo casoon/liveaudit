@@ -41,6 +41,8 @@ setOwnResources([
   import.meta.url,
   new URL("a11y_wasm_bg.wasm", import.meta.url).href,
   new URL("testmode.js", import.meta.url).href,
+  new URL("weight.js", import.meta.url).href,
+  new URL("page_resources_wasm_bg.wasm", import.meta.url).href,
   new URL("visual.js", import.meta.url).href,
   new URL("visual_wasm_bg.wasm", import.meta.url).href,
 ]);

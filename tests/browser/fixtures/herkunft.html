@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Other origins</title>
+    <link rel="icon" href="data:," />
+    <!-- Halten den Aufbau an. -->
+    <link rel="stylesheet" href="gewicht.css" />
+    <script src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+    <!-- Halten ihn nicht an: async, Modul, print, und print, das nach dem Laden wechselt. -->
+    <script async src="https://www.google-analytics.com/analytics.js"></script>
+    <script type="module" src="gewicht.js"></script>
+    <link rel="stylesheet" media="print" href="gewicht.css?print" />
+    <link rel="stylesheet" media="print" onload="this.media = 'all'" href="gewicht.css?spaeter" />
+    <!-- Per Skript eingefügt: asynchron, auch ohne Attribut. -->
+    <script>
+      const nachgeladen = document.createElement("script");
+      nachgeladen.src = "gewicht.js?eingefuegt";
+      document.head.append(nachgeladen);
+    </script>
+  </head>
+  <body>
+    <a href="#content">Skip to content</a>
+    <header><nav aria-label="Main"><a href="/">Home</a></nav></header>
+    <main id="content">
+      <h1>Other origins</h1>
+      <img src="https://static.example.test/bild.svg" alt="A blue rectangle" width="120" height="80" />
+    </main>
+    <footer>Footer</footer>
+
+    <script type="module">
+      import { enable } from "../../../dist/inspector.js";
+
+      enable();
+    </script>
+  </body>
+</html>

@@ -351,9 +351,9 @@ rund 1,4 KB die Messung selbst, der Rest Tabelle, CSS und Hinweise. Die Grenze
 wurde dafür am 29.09.2026 von 20 auf 25 KB angehoben, siehe
 [decisions.md](decisions.md).
 
-**Stand 27.12.2026:** `inspector.js` **25,9 KB gzip** (99 % von 26 KB), `testmode.js` 1,9 KB. Das Plugin in
-`scripts/bundle.js` minifiziert das Stylesheet jetzt; ohne das läge das Bundle über der Grenze. Die nächste
-Erweiterung im Kern braucht Platz an anderer Stelle oder eine bewusste Anhebung.
+**Stand 27.12.2026:** `inspector.js` **25,3 KB gzip** (97 % von 26 KB), `testmode.js` 1,9 KB, `weight.js` 4,0 KB
+(Grenze 5 KB) mit `page_resources_wasm_bg.wasm` 23,0 KB (Grenze 24 KB). Das Plugin in `scripts/bundle.js`
+minifiziert das Stylesheet; der Inhalt des Abschnitts „Page weight" liegt in `weight.js` statt im Kern.
 
 **Stand 07.12.2026:** `@casoon/a11y-wasm` 0.18.0: WASM 486,5 KB roh / **203,3 KB gzip** (97 % von 210 KB), `inspector.js` **25,5 KB gzip** (98 % von 26 KB), `visual_wasm_bg.wasm` 100,2 KB gzip (91 % von 110 KB).
 
@@ -450,6 +450,20 @@ Navigation Timing) und zeigt sie als aufklappbaren Abschnitt am Ende der Leiste:
 Anfragen und Größe je Art — HTML, CSS, JavaScript/WASM, Bilder, Fonts, Audio/Video,
 Sonstiges —, Inline-CSS und -JS (als Teil des HTML, nicht doppelt gezählt),
 Summe, Anteil anderer Herkünfte, dazu TTFB, DOMContentLoaded, Load, LCP und CLS.
+
+Im Kern steht nur die Zusammenfassung. Den Inhalt zeichnet `dist/weight.js`
+(`packages/ui/src/weight.ts`), geladen beim ersten Aufklappen, zusammen mit
+`@casoon/page-resources-wasm` (barrierlab, `web-checks`):
+
+- **Andere Herkünfte nach Kategorie und Anbieter.** Die Liste kommt aus `web-checks`;
+  ein Host, der dort fehlt, steht mit seinem Namen unter „Unknown".
+- **Was im `<head>` den Aufbau anhält**, nach den Attributen. Zwei Fälle weiß nur der
+  Browser: Per Skript eingefügte Skripte sind asynchron (`async` als Eigenschaft), und
+  ein Stylesheet, das erst nach dem Laden von `print` auf `all` wechselt, meldet
+  Chromium als `non-blocking`. Browser ohne `renderBlockingStatus` nennen es mit.
+- **Lief die Einordnung nicht, steht „Not checked" da** — kein „nichts gefunden".
+
+Für die Zahlen gilt:
 
 - **Größe ist die komprimierte Body-Größe** (`encodedBodySize`). Sie bleibt bei
   einem Cache-Treffer erhalten, die übertragene Größe wäre dann 0.
@@ -658,7 +672,7 @@ nur auf, wenn jemand hinsieht.
 | `testmodus.spec.ts` | Die vier Tests wirken, lassen sich zurücknehmen und fassen den Teilbaum nicht an; fehlendes `testmode.js` wird gemeldet; die Demo der Projektseite bringt es mit |
 | `regeln-ohne-lauf.spec.ts` | Die Gruppe der Regeln ohne Lauf nennt die Tier-3-Kennungen samt Grund, und verschwindet, sobald der Durchgang lief |
 | `nachweis.spec.ts` | Ein Dokument ohne Befund zeigt Knoten, gelaufene Regeln und Zeitpunkt; ausgefilterte Befunde behalten den Filterhinweis |
-| `gewicht.spec.ts` | Je eine Datei pro Art wird gezählt, LiveAudits eigene Dateien nicht; Chromium liefert LCP; der aufgeklappte Abschnitt bleibt beim Neuzeichnen offen |
+| `gewicht.spec.ts` | Je eine Datei pro Art wird gezählt, LiveAudits eigene Dateien nicht; Chromium liefert LCP; der aufgeklappte Abschnitt bleibt beim Neuzeichnen offen; andere Herkünfte nach Anbieter, Aufhaltendes im `<head>`; fehlt `weight.js` oder sein WASM-Modul, steht das da |
 
 Die Fälle laufen gegen `examples/inspector.html` und eine eigene Fixture unter
 `tests/browser/fixtures/`. Der Cross-Origin-Rahmen des Beispiels wird

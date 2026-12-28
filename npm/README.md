@@ -11,9 +11,10 @@ modified.
 
 | File | |
 |---|---|
-| `inspector.js` | the collector, the API and the inspector layer — 26 KB gzipped |
+| `inspector.js` | the collector, the API and the inspector layer — 25 KB gzipped |
 | `a11y_wasm_bg.wasm` | the rule engine — 203 KB gzipped, loaded from the directory `inspector.js` lives in |
 | `testmode.js` | the test-mode switches — 2 KB gzipped, loaded on first use |
+| `weight.js`, `page_resources_wasm_bg.wasm` | the page weight details — 4 KB and 23 KB gzipped, loaded when the section is opened |
 | `visual.js`, `visual_wasm_bg.wasm` | the visual check — 5 KB and 100 KB gzipped, loaded on first use |
 | `inspector.js.map` | source map |
 
@@ -86,7 +87,8 @@ listed as not run. Full reference: <https://casoon.github.io/liveaudit/docs/gett
 
 Findings grouped by rule id, each with a marker on its element; the rules that
 could not run and why; what the last scan did (nodes, rules, time); and the
-page weight by type with load timings. Nothing is combined into a score, and
+page weight by type and by third-party provider, with render-blocking files and
+load timings. Nothing is combined into a score, and
 what cannot be checked or measured is shown as such, never as passed or zero.
 
 ## Content Security Policy

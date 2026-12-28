@@ -10,6 +10,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@casoon/a11y-browser": "^0.1.0"
+    "@casoon/a11y-browser": "^0.1.0",
+    "@casoon/page-resources-wasm": "^0.1.0"
   }
 }

@@ -427,6 +427,13 @@ hier hieße, dass „JS-Budget" in zwei Werkzeugen Verschiedenes bedeutet.
   [build-plan.md](build-plan.md).
 - Das Seitengewicht ist kein Barrierefreiheitsbefund und erscheint nicht als
   Finding, sondern als eigener Abschnitt.
+- Anbieterliste und die Regel, was den Aufbau anhält, liegen in `web-checks`
+  (barrierlab) und kommen als eigenes Paket `@casoon/page-resources-wasm`, nicht
+  über `a11y-wasm`: Es sind keine Barrierefreiheitsregeln, und deren Budget ist
+  fast ausgeschöpft. Kategorie und Anbieter sind Zuordnung, kein Urteil; ob ein
+  Anbieter vor einer Einwilligung laden darf, sagt LiveAudit nicht.
+- Der Inhalt des Abschnitts lädt erst beim Aufklappen (`weight.js`). Wer die
+  Dateien selbst ausliefert, muss sie mitkopieren; fehlen sie, steht das da.
 
 ## Der eigene Host bleibt aus dem Scan
 
