@@ -4,12 +4,16 @@ dist/
 # Von scripts/site-demo.js aus dist/ kopiert.
 site/public/demo/inspector.js
 site/public/demo/testmode.js
+site/public/demo/weight.js
+site/public/demo/page_resources_wasm_bg.wasm
 site/public/demo/a11y_wasm_bg.wasm
 site/dist/
 # Von npm/package.json (prepublishOnly) aus dist/ kopiert.
 npm/inspector.js
 npm/inspector.js.map
 npm/testmode.js
+npm/weight.js
+npm/page_resources_wasm_bg.wasm
 npm/a11y_wasm_bg.wasm
 npm/visual.js
 npm/visual_wasm_bg.wasm

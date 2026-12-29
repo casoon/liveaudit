@@ -15,8 +15,14 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist");
 const ziel = join(root, "site", "public", "demo");
 
-// `testmode.js` lädt `inspector.js` erst beim ersten Test-Schalter nach.
-const DATEIEN = ["inspector.js", "testmode.js", "a11y_wasm_bg.wasm"];
+// `testmode.js` und `weight.js` (mit seinem WASM-Modul) lädt `inspector.js` erst bei Bedarf nach.
+const DATEIEN = [
+  "inspector.js",
+  "testmode.js",
+  "weight.js",
+  "page_resources_wasm_bg.wasm",
+  "a11y_wasm_bg.wasm",
+];
 
 for (const name of DATEIEN) {
   try {

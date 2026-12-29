@@ -6,6 +6,17 @@ minor version.
 
 ## [Unreleased]
 
+### Added
+
+- **Page weight:** other origins are broken down by category and provider, with unknown hosts listed as unknown, and
+  scripts and stylesheets in `<head>` that block rendering are named. If the classification cannot load, the section
+  says "Not checked".
+
+### Changed
+
+- **Page weight:** the details load when the section is opened, from `weight.js` and `page_resources_wasm_bg.wasm` next to
+  `inspector.js`. If you copy the files yourself, copy these two as well.
+
 ### Fixed
 
 - **Live mode:** a rescan no longer leaves the popover stuck open. Popover, keyboard focus and the scroll position of

@@ -79,6 +79,25 @@ await build({
   legalComments: "none",
 });
 
+// Der Inhalt des Abschnitts „Page weight" lädt beim ersten Aufklappen. Der Glue von
+// @casoon/page-resources-wasm löst sein Modul neben weight.js auf.
+await build({
+  entryPoints: [join(root, "packages", "ui", "src", "weight.ts")],
+  outfile: join(dist, "weight.js"),
+  bundle: true,
+  format: "esm",
+  target: "es2023",
+  platform: "browser",
+  minify: true,
+  legalComments: "none",
+});
+await copyFile(
+  createRequire(join(root, "packages", "ui", "package.json")).resolve(
+    "@casoon/page-resources-wasm/page_resources_wasm_bg.wasm",
+  ),
+  join(dist, "page_resources_wasm_bg.wasm"),
+);
+
 // Die visuelle Prüfung ist ebenfalls ein eigener Einstieg, geladen erst beim ersten
 // Aufruf mit `visual` (`loadVisual` in packages/liveaudit/src/index.ts). Der Glue von
 // @casoon/visual-wasm löst sein Modul über `new URL("visual_wasm_bg.wasm", import.meta.url)`
@@ -115,6 +134,9 @@ await copyFile(wasm, join(dist, "a11y_wasm_bg.wasm"));
 const BUDGET_KB_GZIP = {
   "inspector.js": 26,
   "testmode.js": 3,
+  // Lädt erst beim Aufklappen von „Page weight".
+  "weight.js": 5,
+  "page_resources_wasm_bg.wasm": 24,
   "a11y_wasm_bg.wasm": 210,
   // Die visuelle Prüfung lädt nur auf Anforderung; eigenes Budget, nicht Teil des Starts.
   "visual.js": 6,

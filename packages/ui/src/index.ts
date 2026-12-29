@@ -149,6 +149,8 @@ class InspectorLayer {
   /** Seitengewicht zum angezeigten Ergebnis, gemessen mit ihm. */
   private weight: PageWeight | null = null;
   private weightOpen = false;
+  /** Die Einträge, aus denen `weight` entstand — für die Aufschlüsselung in `weight.js`. */
+  private entries: PerformanceResourceTiming[] = [];
   private query = "";
   private tabOrderOn = false;
   private tests: ReadonlySet<string> = new Set();
@@ -311,6 +313,7 @@ class InspectorLayer {
     this.result = result;
     this.scannedAt = new Date();
     this.weight = measureWeight(window, this.own);
+    this.entries = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
     const vorher = this.items;
     this.items = buildItems(result);
     this.selected = null;
@@ -520,8 +523,9 @@ class InspectorLayer {
             },
           );
         },
-        onToggleWeight: (offen) => {
+        onToggleWeight: (offen, inhalt) => {
           this.weightOpen = offen;
+          if (offen && !inhalt.hasChildNodes()) this.fillWeight(inhalt);
         },
       },
     );
@@ -767,6 +771,28 @@ class InspectorLayer {
     this.popover?.focus();
   }
 
+  /** Füllt den aufgeklappten Abschnitt „Page weight"; `weight.js` lädt beim ersten Mal. */
+  private fillWeight(ziel: HTMLElement): void {
+    const { weight, entries, own } = this;
+    if (weight === null) return;
+    if (gewicht !== null) {
+      gewicht.zeichne(ziel, { weight, entries, own });
+      return;
+    }
+    import(new URL("weight.js", import.meta.url).href).then(
+      (m) => {
+        gewicht = m;
+        this.fillWeight(ziel);
+      },
+      () =>
+        ziel.replaceChildren(
+          el("p", { class: "note", role: "status" }, [
+            "Details did not load. weight.js has to be served next to inspector.js.",
+          ]),
+        ),
+    );
+  }
+
   /** Füllt und zeigt das Popover, ohne den Fokus zu bewegen. */
   private fillPopover(key: string): void {
     const popover = this.popover;
@@ -860,6 +886,9 @@ export function setOwnResources(urls: readonly string[]): void {
 export function dock(side: DockSide): void {
   layer.setDock(side);
 }
+
+/** Der Inhalt von „Page weight", sobald er einmal geladen ist — danach zeichnet er synchron. */
+let gewicht: typeof import("./weight.ts") | null = null;
 
 /** Der Test-Modus liegt neben `inspector.js` und wird erst beim ersten Schalter geladen. */
 function testmodus(): Promise<typeof import("./testmode.ts")> {

@@ -351,6 +351,11 @@ export const STYLES = `
   font-weight: 700;
 }
 
+.weight-table td:first-child,
+.weight-list { overflow-wrap: anywhere; }
+.weight-list { margin: 8px 0; padding-left: 16px; font-size: 12px; }
+.weight h4 { margin: 12px 0 0; font-size: 12px; }
+
 .weight-dl {
   display: grid;
   grid-template-columns: auto auto;

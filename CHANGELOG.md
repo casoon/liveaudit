@@ -8,6 +8,9 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Added
 
+- **Page weight:** other origins are broken down by category and provider, with unknown hosts listed as unknown, and
+  scripts and stylesheets in `<head>` that block rendering are named. If the classification cannot load, the section
+  says "Not checked".
 - **Visual check:** `visual: true | { screenshot, locale }` in `scan`/`show`/`watch` runs the pixel and layout
   rules of `@casoon/visual-wasm` (`visual/*`) on the visible area and merges them into the main document's
   report, shown like any other finding. The package loads on first use from `visual.js` (with
@@ -41,6 +44,8 @@ package keeps its own release history in [npm/CHANGELOG.md](npm/CHANGELOG.md).
 
 ### Changed
 
+- **Page weight:** the details load when the section is opened, from `weight.js` and `page_resources_wasm_bg.wasm` next to
+  `inspector.js`. If you copy the files yourself, copy these two as well.
 - **Collector:** the DOM collector, scan, report, tab order, weight, media and visual entry now come from the
   published `@casoon/a11y-browser` package ([barrierlab](https://github.com/casoon/barrierlab)) instead of
   `packages/browser`, which is removed. Behaviour and the `HOST_TAG_NAME` host are unchanged; bundle size is the same.

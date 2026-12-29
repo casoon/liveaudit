@@ -16,9 +16,11 @@ npm install @casoon/liveaudit
 
 The package holds files that belong next to each other:
 
-- `inspector.js` — 26 kB gzipped, the collector, the API and the inspector layer
+- `inspector.js` — 25 kB gzipped, the collector, the API and the inspector layer
 - `a11y_wasm_bg.wasm` — 203 kB gzipped, the rule engine
 - `testmode.js` — 2 kB gzipped, the test-mode switches, loaded on first use
+- `weight.js` and `page_resources_wasm_bg.wasm` — 4 kB and 23 kB gzipped, the page weight
+  details, loaded when that section is opened
 - `visual.js` and `visual_wasm_bg.wasm` — 5 kB and 100 kB gzipped, the visual check, loaded
   on first use
 
